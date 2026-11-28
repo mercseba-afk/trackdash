@@ -26,7 +26,7 @@ export function RacingCatalogNav({ lego = false }: { lego?: boolean }) {
   )
   return (
     <nav className="racing-area-nav" aria-label={lego ? "LEGO Speed Champions" : "Tamiya Mini 4WD"}>
-      <strong><span data-lego={lego} />{lego ? "LEGO Speed Champions" : "Tamiya Mini 4WD"}</strong>
+      <strong><i aria-hidden="true" className={`inline-block size-2.5 shrink-0 rounded-full ${lego ? "bg-[#d99012]" : "bg-[#2563eb]"}`} />{lego ? "LEGO Speed Champions" : "Tamiya Mini 4WD"}</strong>
       <div>{links.map(({ path, icon: Icon, label }) => {
         const href = localizePublicPath(path, locale)
         const active = pathname === href || pathname.startsWith(`${href}/`)
