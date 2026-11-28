@@ -50,7 +50,9 @@ export function SpeedChampionsScannerScreen() {
         <section aria-live="polite" className="grid gap-3 sm:grid-cols-2">
           {results.map((set) => (
             <Link key={set.setNumber} href={speedChampionsPath(set.setNumber, locale)} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-amber-300 hover:shadow-sm">
-              <SetImage src={setImagePath(set.setNumber, "box")} alt={speedChampionsSetName(set, locale)} className="size-20 shrink-0 rounded-xl bg-white p-1" />
+              <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1">
+                <SetImage src={setImagePath(set.setNumber, "box")} alt={speedChampionsSetName(set, locale)} />
+              </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-medium text-slate-500">#{set.setNumber} · {set.year}</span>
                 <span className="mt-1 block font-semibold text-slate-900">{speedChampionsSetName(set, locale)}</span>
