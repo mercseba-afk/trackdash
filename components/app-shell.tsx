@@ -280,7 +280,7 @@ export function AppShell({ children, contentMode = "app", vertical = "mini4wd", 
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 md:h-[72px] md:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <Link href={isSpeedChampions ? "/speed-champions" : "/dashboard"} aria-label="TrackDash dashboard" className="shrink-0">
-              <BrandMark className="h-9 w-[84px] min-[400px]:w-[102px] sm:h-[62px] sm:w-[186px]" />
+              <BrandMark className="h-9 w-[84px] min-[380px]:w-[108px] sm:h-[62px] sm:w-[186px]" />
             </Link>
             <CollectibleVerticalSwitch active={vertical} />
           </div>
@@ -336,7 +336,7 @@ export function AppShell({ children, contentMode = "app", vertical = "mini4wd", 
             : "w-full pb-6",
         )}
       >
-        {showSpeedCatalogNav ? <RacingCatalogNav lego /> : null}
+        {showSpeedCatalogNav ? <div className="mb-5 pt-2 md:pt-0"><RacingCatalogNav lego /></div> : null}
         {children}
       </main>
 
