@@ -31,6 +31,11 @@ const FOOTER_LINK_CLASS =
 
 export function PublicShell(props: { children: React.ReactNode; websiteOnly?: boolean }) {
   const { enabled } = useRacingStudio()
+  const { user } = useStore()
+  const pathname = usePathname()
+  if (enabled && user && !props.websiteOnly && /^\/(?:en\/)?(?:catalog|market)(?:\/|$)/.test(pathname)) {
+    return <AppShell contentMode="public">{props.children}</AppShell>
+  }
   return enabled ? <RacingShell>{props.children}</RacingShell> : <LegacyPublicShell {...props} />
 }
 
