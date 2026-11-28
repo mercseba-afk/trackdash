@@ -85,7 +85,7 @@ const SPEED_CHAMPIONS_CATALOG: NavItem = {
   href: "/speed-champions/catalog", labelKey: "nav.catalog", icon: LibraryBig,
 }
 const SPEED_CHAMPIONS_DESKTOP_NAV: NavItem[] = [
-  { href: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
+  { href: "/speed-champions", labelKey: "nav.dashboard", icon: LayoutDashboard },
   SPEED_CHAMPIONS_CATALOG,
   { href: "/speed-champions/collection", labelKey: "nav.collection", icon: Boxes },
   { href: "/speed-champions/wishlist", labelKey: "nav.wishlist", icon: Heart },
@@ -98,7 +98,7 @@ const SPEED_CHAMPIONS_MOBILE_NAV: NavItem[] = [
 
 function isActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === "/dashboard"
-  if (href === "/shop") return pathname === "/shop" || pathname.startsWith("/shop/")
+  if (href.startsWith("/shop")) return pathname === "/shop" || pathname.startsWith("/shop/")
   if (href === "/catalog" && (pathname === "/market" || pathname.startsWith("/market/"))) return true
   return pathname === href || pathname.startsWith(href + "/")
 }
@@ -225,14 +225,14 @@ export function AppShell({ children, contentMode = "app", vertical = "mini4wd", 
     pathname.startsWith("/en/speed-champions/market/")
   )
   const shopAccess = Boolean(user)
-  const shopItem: NavItem = { href: "/shop?inApp=1", labelKey: "", label: locale === "it" ? "In vendita" : "For sale", icon: Store }
+  const shopItem: NavItem = { href: isSpeedChampions ? "/shop?inApp=1&catalog=lego" : "/shop?inApp=1", labelKey: "", label: locale === "it" ? "In vendita" : "For sale", icon: Store }
   const showNavItem = (item: NavItem) => showSpeedChampionsPersonalLists || (item.labelKey !== "nav.collection" && item.labelKey !== "nav.wishlist")
   const speedChampionsNav = (items: NavItem[]) => items.filter(showNavItem).map((item) =>
     item === SPEED_CHAMPIONS_CATALOG && locale === "en" ? { ...item, href: `/en${item.href}` } : item,
   )
-  const desktopNav = isSpeedChampions ? speedChampionsNav(SPEED_CHAMPIONS_DESKTOP_NAV)
+  const desktopNav = isSpeedChampions ? speedChampionsNav([...SPEED_CHAMPIONS_DESKTOP_NAV, shopItem])
     : vertical === "hotwheels" ? HOTWHEELS_DESKTOP_NAV : shopAccess ? [...MINI4WD_DESKTOP_NAV.slice(0, -1), shopItem, MINI4WD_DESKTOP_NAV.at(-1)!] : MINI4WD_DESKTOP_NAV
-  const mobileNav = isSpeedChampions ? speedChampionsNav(SPEED_CHAMPIONS_MOBILE_NAV)
+  const mobileNav = isSpeedChampions ? speedChampionsNav([...SPEED_CHAMPIONS_MOBILE_NAV, shopItem])
     : vertical === "hotwheels" ? HOTWHEELS_MOBILE_NAV : shopAccess ? [...MINI4WD_MOBILE_NAV.slice(0, 3), shopItem, MINI4WD_MOBILE_NAV[3]] : MINI4WD_MOBILE_NAV
 
   const refreshUnread = React.useCallback(async () => {
