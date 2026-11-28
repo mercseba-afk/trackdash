@@ -33,7 +33,7 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
     ? (it ? "Riconosci il set dal codice, controlla scatola e contenuto e confronta gli annunci Speed Champions." : "Identify sets by number, check the box and contents, and compare Speed Champions listings.")
     : (it ? "Quale motore scegliere? Come riconoscere una ristampa? Risposte pratiche per la pista e per la tua collezione." : "Which motor should you choose? How do you identify a reissue? Practical answers for the track and your collection.")
   return <PublicShell websiteOnly>
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+    <div className="racing-guide-page mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-8 md:px-6 lg:px-8">
       {studio ? <>
         <RacingPageHero kicker={it ? "Guide TrackDash" : "TrackDash guides"} title={it ? "Guide per collezionisti" : "Guides for collectors"} description={it ? "Consigli per la pista, la collezione e gli acquisti." : "Advice for racing, collecting and buying."} />
         <RacingSectionNav path="/guide" selected={selected} locale={locale} label={it ? "Catalogo delle guide" : "Guide catalog"} />
