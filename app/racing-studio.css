@@ -186,6 +186,16 @@
 .racing-auth-screen .auth-racing-logo img { object-position: left center; }
 .racing-auth-screen .racing-auth-cover { background: linear-gradient(135deg,#090f19fa 20%,#090f19ba 85%),url("/racing-studio/track.webp") center/cover; }
 
+.racing-guide-page .racing-page-hero {
+  margin-bottom: 0;
+  padding: 2rem 1.25rem;
+}
+@media (min-width: 768px) {
+  .racing-guide-page .racing-page-hero { padding: 3rem 2rem; }
+}
+@media (min-width: 1024px) {
+  .racing-guide-page .racing-page-hero { padding: 3.5rem 3rem; }
+}
 .racing-page-hero {
   position: relative;
   overflow: hidden;
