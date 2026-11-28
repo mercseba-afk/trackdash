@@ -164,6 +164,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/ebay/marketplace-account-deletion/?$|api/cron/(?:market-scan|ebay-scan|push-pilot)/?$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|pwa/mark/?$|api/ebay/marketplace-account-deletion/?$|api/cron/(?:market-scan|ebay-scan|push-pilot)/?$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 }
