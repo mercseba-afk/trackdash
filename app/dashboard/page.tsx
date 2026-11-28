@@ -31,7 +31,7 @@ export default async function DashboardPage() {
         readLegoList(user.id, { kind: "collection" }),
         readLegoList(user.id, { kind: "wishlist" }),
       ])
-      const setNumbers = [...new Set([...legoCollection, ...legoWishlist].map((item) => item.setNumber))]
+      const setNumbers = speedChampionsSets.map((set) => set.setNumber)
       legoMarketSummaries = await loadLegoMarketSummaries(setNumbers, new Date().toISOString())
     } catch (error) {
       console.error("Failed to load LEGO dashboard data:", error)
@@ -57,6 +57,7 @@ export default async function DashboardPage() {
       <DashboardScreen
         catalogProducts={catalogProducts}
         initialCatalog={dashboardCatalog}
+        legoMarketSummaries={legoMarketSummaries}
         legoCollection={legoCollectionItems}
         legoWishlist={legoWishlistItems}
       />
