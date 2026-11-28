@@ -28,7 +28,7 @@ function CopyImage({ copy, large = false }: { copy: ShopCopy; large?: boolean })
 
 const CONDITIONS: Record<string, string> = { Sealed: "Sigillato", "New / Opened": "Nuovo / Aperto", Built: "Montato", Used: "Usato", Incomplete: "Incompleto" }
 
-export function ShopScreen({ copies, detail = false, preview = false, lego = false, studio = false }: { copies: ShopCopy[]; detail?: boolean; preview?: boolean; lego?: boolean; studio?: boolean }) {
+export function ShopScreen({ copies, detail = false, preview = false, lego = false, studio = false, appMode = false }: { copies: ShopCopy[]; detail?: boolean; preview?: boolean; lego?: boolean; studio?: boolean; appMode?: boolean }) {
   const { locale } = useI18n()
   const { user, hydrated } = useStore()
   const [authPrompt, setAuthPrompt] = React.useState(false)
@@ -41,18 +41,20 @@ export function ShopScreen({ copies, detail = false, preview = false, lego = fal
     ? formatMoney(copy.askingPrice, copy.askingCurrency) : it ? "Su proposta" : "Make an offer"
   const condition = (copy: ShopCopy) => it ? CONDITIONS[copy.condition] ?? copy.condition : copy.condition
   const copy = copies[0]
-  const shopHref = localizePublicPath("/shop", locale)
-  const catalogSuffix = lego ? "?catalog=lego" : ""
-  const returnTo = copy ? `${shopHref}/${copy.id}?offer=1` : shopHref
+  const catalogSuffix = lego ? "catalog=lego" : ""
+  const appQuery = appMode ? `inApp=1${catalogSuffix ? `&${catalogSuffix}` : ""}` : catalogSuffix
+  const shopHref = appMode ? `/shop?${appQuery}` : `${localizePublicPath("/shop", locale)}${catalogSuffix ? `?${catalogSuffix}` : ""}`
+  const copyHref = (id: string) => appMode ? `/shop/${id}?${appQuery}` : `${localizePublicPath("/shop", locale)}/${id}${catalogSuffix ? `?${catalogSuffix}` : ""}`
+  const returnTo = copy ? appMode ? `/shop/${copy.id}?${appQuery}&offer=1` : `${shopHref}/${copy.id}?offer=1` : shopHref
   const signupHref = `/signup?next=${encodeURIComponent(returnTo)}`
   const loginHref = `/login?next=${encodeURIComponent(returnTo)}`
   React.useEffect(() => {
     if (!detail || !copy || !hydrated || !user || copy.isMine) return
     if (new URLSearchParams(window.location.search).get("offer") === "1") {
       setOfferTarget(copy)
-      window.history.replaceState(window.history.state, "", `${shopHref}/${copy.id}`)
+      window.history.replaceState(window.history.state, "", appMode ? `/shop/${copy.id}?${appQuery}` : `${shopHref}/${copy.id}`)
     }
-  }, [detail, copy, hydrated, user, shopHref])
+  }, [detail, copy, hydrated, user, shopHref, appMode, appQuery])
   function makeOffer() {
     if (!hydrated) return
     if (!user) setAuthPrompt(true)
@@ -89,7 +91,7 @@ export function ShopScreen({ copies, detail = false, preview = false, lego = fal
           {visible.map((item) => (
             <Link
               key={item.id}
-              href={`${shopHref}/${item.id}${catalogSuffix}`}
+              href={copyHref(item.id)}
               className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-200 hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand"
             >
               <CopyImage key={item.imageUrl} copy={item} />
