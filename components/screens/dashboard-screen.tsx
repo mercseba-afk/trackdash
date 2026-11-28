@@ -190,14 +190,28 @@ export function DashboardScreen({ catalogProducts, initialCatalog = "mini4wd", l
 function DashboardUniversePicker({ value, pending, onChange }: { value: DashboardCatalog; pending: boolean; onChange: (value: DashboardCatalog) => void }) {
   const { locale } = useI18n()
   const it = locale === "it"
-  return <section aria-label={it ? "Scegli il catalogo della dashboard" : "Choose dashboard catalog"} className="grid gap-2 sm:grid-cols-2">
+  return <section aria-label={it ? "Scegli il catalogo della dashboard" : "Choose dashboard catalog"} className="grid gap-2.5 sm:grid-cols-2">
     {racingCatalogs.map((catalog, index) => {
       const id: DashboardCatalog = index === 1 ? "lego" : "mini4wd"
       const selected = value === id
-      return <button key={catalog.catalog} type="button" aria-pressed={selected} disabled={pending} onClick={() => onChange(id)} className={`flex min-h-[76px] items-center gap-3 rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-70 ${selected ? "border-brand bg-brand-muted ring-1 ring-brand/20" : "border-border bg-card hover:bg-accent"}`}>
-        <span className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border bg-white"><Image src={catalog.image} alt="" fill sizes="80px" className="object-contain p-1" /></span>
-        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{catalog.title}</span><span className="mt-0.5 block text-xs text-muted-foreground">{selected ? (it ? "Dashboard selezionata" : "Selected dashboard") : (it ? "Apri questa dashboard" : "Open this dashboard")}</span></span>
-        {selected ? <span className="rounded-full bg-brand px-2 py-1 text-[10px] font-semibold text-white">{it ? "Attiva" : "Active"}</span> : null}
+      const image = index === 0 ? "/racing-studio/emperor.webp" : "/racing-studio/f40.webp"
+      const accent = id === "lego" ? "bg-[#f6b44b] text-[#211606]" : "bg-blue-600 text-white"
+      return <button
+        key={catalog.catalog}
+        type="button"
+        aria-pressed={selected}
+        disabled={pending}
+        onClick={() => onChange(id)}
+        className={`group relative isolate flex min-h-[104px] items-center justify-between gap-3 overflow-hidden rounded-xl border px-4 py-3 text-left transition-[border-color,box-shadow,transform] hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-70 sm:min-h-[116px] ${selected ? "border-blue-500 ring-2 ring-blue-500/55" : "border-border hover:border-brand/60"}`}
+      >
+        <Image src={image} alt="" fill sizes="(max-width: 639px) 100vw, 50vw" className="z-0 object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]" />
+        <span aria-hidden="true" className="absolute inset-0 z-10 bg-gradient-to-r from-[#07101e]/95 via-[#07101e]/75 to-[#07101e]/25" />
+        <span className="relative z-20 min-w-0 text-white drop-shadow-sm">
+          <span className="block text-base font-semibold leading-snug sm:text-lg">{catalog.title}</span>
+        </span>
+        {selected
+          ? <span className={`relative z-20 shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold shadow-sm ${accent}`}>{it ? "Attiva" : "Active"}</span>
+          : <ArrowRight aria-hidden="true" className="relative z-20 size-5 shrink-0 text-white drop-shadow" />}
       </button>
     })}
   </section>
