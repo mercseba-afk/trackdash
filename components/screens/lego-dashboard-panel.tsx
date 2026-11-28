@@ -52,7 +52,7 @@ export function LegoDashboardPanel({ collection, wishlist }: { collection: LegoD
 
       <div className="grid gap-5 lg:grid-cols-2">
         <SavedSetsCard kind="collection" title={copy("La tua collezione", "Your collection")} empty={copy("Non hai ancora aggiunto set LEGO alla collezione.", "You haven't added any LEGO sets to your collection yet.")} entries={collection} locale={locale} />
-        <SavedSetsCard kind="wishlist" title={copy("La tua wishlist", "Your wishlist")} empty={copy("Non hai ancora aggiunto set LEGO ai desideri.", "You haven't added any LEGO sets to your wishlist yet.")} entries={wishlist} locale={locale} />
+        <SavedSetsCard kind="wishlist" title={copy("Wishlist", "Wishlist")} empty={copy("Non hai ancora aggiunto set LEGO ai desideri.", "You haven't added any LEGO sets to your wishlist yet.")} entries={wishlist} locale={locale} />
       </div>
 
       <Card>
