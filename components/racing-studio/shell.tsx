@@ -87,7 +87,7 @@ export function RacingShell({ children }: { children: React.ReactNode }) {
           <div><strong>{it ? "Account e informazioni" : "Account and information"}</strong><Link href={user ? "/dashboard" : "/login"}>{user ? (it ? "Il tuo account" : "Your account") : (it ? "Accedi" : "Sign in")}</Link><Link href={href("/privacy")}>Privacy</Link><Link href={href("/terms")}>{it ? "Condizioni d’uso" : "Terms of use"}</Link></div>
         </div>
         <p className="racing-wrap racing-footer-note" style={{ fontSize: "0.75rem" }}>
-          {it ? "In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei." : "As an Amazon Associate I earn from qualifying purchases."}
+          {it ? "Come affiliato Amazon, ricevo una commissione sugli acquisti idonei." : "As an Amazon Associate I earn from qualifying purchases."}
           {" · "}<SpeedChampionsDisclaimer locale={locale} />
           {" · Powered by "}<a className="underline underline-offset-2" href="https://xebdesign.it/" target="_blank" rel="noopener noreferrer">Xebdesign</a>
         </p>
