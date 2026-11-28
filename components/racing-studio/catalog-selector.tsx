@@ -9,8 +9,8 @@ import { useI18n } from "@/lib/i18n"
 import { localizePublicPath } from "@/lib/seo/catalog-paths"
 
 export const racingCatalogs = [
-  { title: "Tamiya Mini 4WD", catalog: "/catalog", market: "/market", image: "/catalog/dash-1-emperor-18012-1988-original-confezione.jpeg" },
-  { title: "LEGO Speed Champions", catalog: "/speed-champions/catalog", market: "/speed-champions/market", image: "/speed-champions/images/76934-box.jpg" },
+  { title: "Tamiya Mini 4WD", catalog: "/catalog", market: "/market", image: "/racing-studio/emperor.webp" },
+  { title: "LEGO Speed Champions", catalog: "/speed-champions/catalog", market: "/speed-champions/market", image: "/racing-studio/f40.webp" },
 ] as const
 
 export function CatalogSelector({ onOpen, className = "" }: { onOpen?: () => void; className?: string } = {}) {
@@ -53,7 +53,10 @@ export function CatalogSelector({ onOpen, className = "" }: { onOpen?: () => voi
           onOpen?.()
         }}
       >
-        <span className="racing-dots" aria-hidden="true" />
+        <span className="inline-flex shrink-0 items-center gap-1" aria-hidden="true">
+          <span className="size-2 shrink-0 rounded-full bg-[#2563eb]" />
+          <span className="size-2 shrink-0 rounded-full bg-[#ba6b00]" />
+        </span>
         <span>{locale === "it" ? "Scegli un catalogo" : "Choose a catalog"}</span>
         <ChevronDown size={15} aria-hidden="true" />
       </button>
