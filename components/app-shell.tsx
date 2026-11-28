@@ -23,7 +23,7 @@ import { CollectibleVerticalSwitch, type CollectibleUiVertical } from "@/compone
 import { RacingCatalogNav } from "@/components/racing-studio/catalog-nav"
 import { LanguageSwitch } from "@/components/language-switch"
 import { NotificationCenter } from "@/components/notification-center"
-import { PwaInstallButton, PwaInstallMenuItem } from "@/components/pwa-install-menu-item"
+import { PwaInstallMenuItem } from "@/components/pwa-install-menu-item"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
@@ -277,10 +277,10 @@ export function AppShell({ children, contentMode = "app", vertical = "mini4wd", 
   return (
     <div className="min-h-svh bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 md:h-[72px] md:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 md:h-[72px] md:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <Link href={isSpeedChampions ? "/speed-champions" : "/dashboard"} aria-label="TrackDash dashboard" className="shrink-0">
-              <BrandMark className="h-10 w-[118px] sm:h-[62px] sm:w-[186px]" />
+              <BrandMark className="h-9 w-[84px] min-[400px]:w-[102px] sm:h-[62px] sm:w-[186px]" />
             </Link>
             <CollectibleVerticalSwitch active={vertical} />
           </div>
@@ -322,8 +322,7 @@ export function AppShell({ children, contentMode = "app", vertical = "mini4wd", 
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5">
-            {pathname !== "/market" && pathname !== "/en/market" ? <PwaInstallButton /> : null}
+          <div className="flex shrink-0 items-center gap-1.5">
             <NotificationCenter />
             <UserMenu showWishlist wishlistHref={isSpeedChampions ? "/speed-champions/wishlist" : "/wishlist"} />
           </div>
