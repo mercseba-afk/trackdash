@@ -1,14 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, Boxes, CircleDollarSign, Heart, Tags } from "lucide-react"
+import { ArrowRight, Boxes, Clock, Gem, CircleDollarSign, Heart, Tags } from "lucide-react"
 import { SetImage } from "@/components/speed-champions/set-image"
 import { LegoStatusBadge } from "@/components/speed-champions/status-badge"
 import { StatCard } from "@/components/stat-card"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatLegoPrice } from "@/lib/lego/price-format"
-import { setImagePath, speedChampionsPath, speedChampionsSetName, type SpeedChampionsSet } from "@/lib/lego/catalog"
+import { setImagePath, speedChampionsSets, speedChampionsPath, speedChampionsSetName, type SpeedChampionsSet } from "@/lib/lego/catalog"
 import type { LegoMarketSummary } from "@/lib/lego/market"
 import type { LegoListItem } from "@/lib/lego/personal-list-types"
 import { localizePublicPath } from "@/lib/seo/catalog-paths"
@@ -21,7 +21,7 @@ export type LegoDashboardEntry = {
   observedSales: number
 }
 
-export function LegoDashboardPanel({ collection, wishlist }: { collection: LegoDashboardEntry[]; wishlist: LegoDashboardEntry[] }) {
+export function LegoDashboardPanel({ collection, wishlist, marketSummaries = {} }: { collection: LegoDashboardEntry[]; wishlist: LegoDashboardEntry[]; marketSummaries?: Record<string, LegoMarketSummary> }) {
   const { locale } = useI18n()
   const it = locale === "it"
   const copy = (italian: string, english: string) => it ? italian : english
@@ -34,14 +34,7 @@ export function LegoDashboardPanel({ collection, wishlist }: { collection: LegoD
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">LEGO Speed Champions</p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight">{copy("Il tuo riepilogo LEGO", "Your LEGO overview")}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{copy("Collezione, wishlist e dati di mercato disponibili per i tuoi set.", "Your collection, wishlist and available market data for saved sets.")}</p>
-        </div>
-        <Button variant="outline" size="sm" render={<Link href={localizePublicPath("/speed-champions/catalog", locale)} />}>{copy("Esplora il catalogo", "Explore catalog")} <ArrowRight /></Button>
-      </header>
+      <LegoMarketHighlights summaries={marketSummaries} locale={locale} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label={copy("Set in collezione", "Sets collected")} value={collection.length} icon={Boxes} />
@@ -50,7 +43,7 @@ export function LegoDashboardPanel({ collection, wishlist }: { collection: LegoD
         <StatCard label={copy("Set con dati di mercato", "Sets with market data")} value={withMarketData.length} icon={CircleDollarSign} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5">
         <SavedSetsCard kind="collection" title={copy("La tua collezione", "Your collection")} empty={copy("Non hai ancora aggiunto set LEGO alla collezione.", "You haven't added any LEGO sets to your collection yet.")} entries={collection} locale={locale} />
         <SavedSetsCard kind="wishlist" title={copy("Wishlist", "Wishlist")} empty={copy("Non hai ancora aggiunto set LEGO ai desideri.", "You haven't added any LEGO sets to your wishlist yet.")} entries={wishlist} locale={locale} />
       </div>
@@ -89,18 +82,71 @@ function SavedSetsCard({ kind, title, empty, entries, locale }: { kind: "collect
         <Button variant="ghost" size="sm" render={<Link href={href} />}>{it ? "Gestisci" : "Manage"} <ArrowRight /></Button>
       </CardHeader>
       <CardContent>
-        {entries.length === 0 ? <p className="text-sm text-muted-foreground">{empty}</p> : <div className="grid gap-2 sm:grid-cols-2">
+        {entries.length === 0 ? <p className="text-sm text-muted-foreground">{empty}</p> : <div className="grid gap-2">
           {entries.slice(0, 4).map(({ item, set, market }) => <Link key={set.setNumber} href={speedChampionsPath(set.setNumber, locale)} className="flex min-w-0 items-center gap-3 rounded-lg border border-border/70 p-2 transition-colors hover:bg-accent">
             <span className="size-14 shrink-0 overflow-hidden rounded-md border bg-white"><SetImage src={setImagePath(set.setNumber, "box")} alt="" thumbnail sizes="56px" /></span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{speedChampionsSetName(set, locale)}</span>
+              <span className="block break-words text-sm font-medium">{speedChampionsSetName(set, locale)}</span>
               <span className="mt-0.5 block text-xs text-muted-foreground">#{set.setNumber}{item.kind === "collection" ? ` · ${item.quantity} ${it ? "copie" : item.quantity === 1 ? "copy" : "copies"}` : " · Wishlist"}</span>
               {market?.askingLowCents != null && <span className="mt-0.5 block text-xs font-semibold">{it ? "Annunci da" : "Asking from"} {formatLegoPrice(market.askingLowCents, locale)}</span>}
             </span>
-            <LegoStatusBadge status={set.status} locale={locale} />
+            <span className="hidden shrink-0 sm:inline-flex"><LegoStatusBadge status={set.status} locale={locale} /></span>
           </Link>)}
         </div>}
       </CardContent>
     </Card>
+  )
+}
+
+function LegoMarketHighlights({ summaries, locale }: { summaries: Record<string, LegoMarketSummary>; locale: "it" | "en" }) {
+  const it = locale === "it"
+  const rows = speedChampionsSets.flatMap((set) => {
+    const market = summaries[set.setNumber]
+    if (!market?.observedAt || market.askingLowCents == null || market.askingLowCents <= 0 || market.askingCount <= 0) return []
+    return [{ set, price: market.askingLowCents, count: market.askingCount, observedAt: market.observedAt }]
+  })
+  const groups = [
+    { title: it ? "Novità dal mercato" : "Market updates", description: it ? "Prezzi negli annunci rilevati di recente." : "Recently observed asking prices.", icon: Clock, highlight: true, rows: [...rows].sort((a, b) => Date.parse(b.observedAt) - Date.parse(a.observedAt)).slice(0, 4) },
+    { title: it ? "Le richieste più alte" : "Highest asking prices", description: it ? "I set con il prezzo di partenza più alto negli annunci." : "Sets with the highest starting asking prices.", icon: Gem, highlight: false, rows: [...rows].sort((a, b) => b.price - a.price).slice(0, 4) },
+  ]
+
+  return (
+    <section className="flex flex-col gap-4" aria-labelledby="lego-market-now-title">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 id="lego-market-now-title" className="text-lg font-semibold tracking-tight">{it ? "Mercato in evidenza" : "Market highlights"}</h2>
+          <p className="text-sm text-muted-foreground">{it ? "Prezzi osservati nel catalogo Speed Champions." : "Asking prices observed across Speed Champions."}</p>
+        </div>
+        <Button variant="ghost" size="sm" render={<Link href={localizePublicPath("/speed-champions/market", locale)} />}>
+          {it ? "Vedi tutto il mercato" : "View full market"} <ArrowRight />
+        </Button>
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        {groups.map(({ title, description, icon: Icon, highlight, rows }) => (
+          <Card key={title} className={highlight ? "border-brand/20 bg-brand/5" : undefined}>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base"><Icon className="size-4 text-brand" /> {title}</CardTitle>
+              <p className="text-xs text-muted-foreground">{description}</p>
+            </CardHeader>
+            <CardContent className="divide-y divide-border/70">
+              {!rows.length && <p className="py-3 text-sm text-muted-foreground">{it ? "Non ci sono ancora prezzi recenti da mostrare." : "No recent asking prices to show yet."}</p>}
+              {rows.map(({ set, price, count }) => (
+                <Link key={set.setNumber} href={speedChampionsPath(set.setNumber, locale)} className="flex min-w-0 items-center gap-3 rounded-lg p-2 hover:bg-accent sm:gap-4">
+                  <span className="aspect-[4/3] w-16 shrink-0 overflow-hidden rounded-lg bg-white sm:w-28"><SetImage src={setImagePath(set.setNumber, "box")} alt="" thumbnail sizes="112px" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words text-sm font-semibold sm:text-base">{speedChampionsSetName(set, locale)}</span>
+                    <span className="block text-xs text-muted-foreground">#{set.setNumber} · {set.year}</span>
+                    <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-bold text-brand">{it ? "Da" : "From"} {formatLegoPrice(price, locale)}</span>
+                      <span className="text-xs text-muted-foreground">{count} {it ? (count === 1 ? "annuncio osservato" : "annunci osservati") : (count === 1 ? "observed listing" : "observed listings")}</span>
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </section>
   )
 }
