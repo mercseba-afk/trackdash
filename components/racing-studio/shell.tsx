@@ -88,6 +88,7 @@ export function RacingShell({ children }: { children: React.ReactNode }) {
         </div>
         <p className="racing-wrap racing-footer-note">{it ? "In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei." : "As an Amazon Associate I earn from qualifying purchases."}</p>
         <p className="racing-wrap racing-footer-note"><SpeedChampionsDisclaimer locale={locale} /></p>
+        <p className="racing-wrap racing-footer-note">Powered by <a className="underline underline-offset-2" href="https://xebdesign.it/" target="_blank" rel="noopener noreferrer">Xebdesign</a></p>
       </footer>
     </div>
   )
