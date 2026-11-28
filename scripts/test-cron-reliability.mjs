@@ -225,7 +225,7 @@ test("actual workflow shell reports failures without retrying scans or printing 
   const subprocessEnv = { ...process.env }
   delete subprocessEnv.NODE_TEST_CONTEXT
   const workflow = read(".github/workflows/ebay-market-watch.yml")
-  const shell = workflow.split("        run: |\n")[1].split("\n").map((line) => line.slice(10)).join("\n")
+  const shell = workflow.split("        run: |\n")[1].split(/\n(?=\S)/, 1)[0].split("\n").map((line) => line.slice(10)).join("\n")
   assert.match(workflow, /cron: '43 \* \* \* \*'/)
   assert.match(workflow, /cancel-in-progress: false/)
   assert.match(workflow, /id-token: write/)
