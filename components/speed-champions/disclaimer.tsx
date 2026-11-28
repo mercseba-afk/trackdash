@@ -6,11 +6,11 @@ export function SpeedChampionsDisclaimer({ locale }: { locale: PublicLocale }) {
   return (
     <>
       {it
-        ? "TrackDash è un progetto indipendente. LEGO® è un marchio di The LEGO Group, che non è affiliato a TrackDash e non lo autorizza né lo sponsorizza."
-        : "TrackDash is an independent project. LEGO® is a trademark of The LEGO Group, which is not affiliated with TrackDash and does not authorize or sponsor it."}
+        ? "LEGO® è un marchio di The LEGO Group. TrackDash è indipendente e non è autorizzato né sponsorizzato dal gruppo."
+        : "LEGO® is a trademark of The LEGO Group. TrackDash is independent and is not authorized or sponsored by the group."}
       {" "}
       <a className="underline underline-offset-2" href="mailto:info@xebdesign.it?subject=TrackDash%20%E2%80%93%20Copyright">
-        {it ? "Segnala un problema di copyright" : "Report a copyright concern"}
+        {it ? "Segnalazioni copyright" : "Copyright reports"}
       </a>
     </>
   )
