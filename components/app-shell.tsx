@@ -119,7 +119,7 @@ function UnreadBadge({ count, compact = false }: { count: number; compact?: bool
 const ACCOUNT_LINK_CLASS =
   "flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
 
-function UserMenu({ showWishlist = true }: { showWishlist?: boolean }) {
+function UserMenu({ showWishlist = true, wishlistHref = "/wishlist" }: { showWishlist?: boolean; wishlistHref?: string }) {
   const { user, logout } = useStore()
   const { t, locale } = useI18n()
   const router = useRouter()
@@ -155,7 +155,7 @@ function UserMenu({ showWishlist = true }: { showWishlist?: boolean }) {
             {t("menu.profile")}
           </Link>
           {showWishlist && (
-            <Link href="/wishlist" className={ACCOUNT_LINK_CLASS} role="menuitem">
+            <Link href={wishlistHref} className={ACCOUNT_LINK_CLASS} role="menuitem">
               <Heart />
               {t("nav.wishlist")}
             </Link>
@@ -325,7 +325,7 @@ export function AppShell({ children, contentMode = "app", vertical = "mini4wd", 
           <div className="flex items-center gap-1.5">
             {pathname !== "/market" && pathname !== "/en/market" ? <PwaInstallButton /> : null}
             <NotificationCenter />
-            <UserMenu showWishlist={!isSpeedChampions} />
+            <UserMenu showWishlist wishlistHref={isSpeedChampions ? "/speed-champions/wishlist" : "/wishlist"} />
           </div>
         </div>
       </header>
