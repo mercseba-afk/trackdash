@@ -8,7 +8,7 @@ import { speedChampionsCatalogIsPublic, speedChampionsCatalogIsVisible } from "@
 import { setImagePath, speedChampionsPath, speedChampionsSetName, speedChampionsSets } from "@/lib/lego/catalog"
 import { formatLegoPrice } from "@/lib/lego/price-format"
 import { getLegoObservedSales } from "@/lib/lego/market"
-import { isRacingStudioEnabled } from "@/lib/racing-studio"
+import { isRacingStudioEnabled, isRacingStudioPreview } from "@/lib/racing-studio"
 import { canBrowseSpeedChampions } from "@/lib/server/speed-champions-messaging-access"
 import { loadLegoMarketSummaries } from "@/lib/server/lego-market"
 import { localizePublicPath, publicAbsoluteUrl, publicLanguageAlternates, type PublicLocale } from "@/lib/seo/catalog-paths"
@@ -24,7 +24,8 @@ export function legoMarketMetadata(locale: PublicLocale): Metadata {
 }
 
 export async function LegoMarketPage({ locale }: { locale: PublicLocale }) {
-  if (!isRacingStudioEnabled() || (!speedChampionsCatalogIsVisible() && !(await canBrowseSpeedChampions()))) notFound()
+  const inApp = !isRacingStudioPreview() && await canBrowseSpeedChampions()
+  if (!isRacingStudioEnabled() || (!speedChampionsCatalogIsVisible() && !inApp)) notFound()
   const it = locale === "it"
   const asOf = new Date().toISOString()
   const summaries = await loadLegoMarketSummaries(speedChampionsSets.map((set) => set.setNumber), asOf)
@@ -38,6 +39,47 @@ export async function LegoMarketPage({ locale }: { locale: PublicLocale }) {
     { icon: BadgeCheck, title: copy("Vendite osservate", "Observed sales"), description: copy("Indicano le transazioni concluse che TrackDash ha potuto osservare. I prezzi si riferiscono a set dichiarati nuovi.", "These are completed transactions TrackDash has observed. Prices refer to sets listed as new.") },
     { icon: ChartNoAxesCombined, title: copy("Riferimento di mercato", "Market reference"), description: copy("Una stima richiede dati comparabili sullo stesso set e sulle stesse condizioni. Quando i dati sono limitati, puoi comunque consultare gli annunci e le vendite disponibili.", "An estimate requires comparable data for the same set and condition. When evidence is limited, you can still browse the available listings and sales.") },
   ]
+
+  const marketTable = (
+    <div>
+      <div className="racing-table-scroll" role="region" tabIndex={0} aria-label={it ? "Dati di mercato per set" : "Market data by set"}>
+        <table className="racing-market-table">
+          <thead><tr><th scope="col">{it ? "Set LEGO" : "LEGO set"}</th><th scope="col">{it ? "Prezzi negli annunci" : "Listing prices"}</th><th scope="col">{it ? "Vendite osservate" : "Observed sales"}</th></tr></thead>
+          <tbody>{entries.map(({ set, market, sales }) => <tr key={set.setNumber}>
+            <th scope="row"><Link href={speedChampionsPath(set.setNumber, locale)}><Image alt="" width={58} height={48} src={setImagePath(set.setNumber, "box")} /><span><small>#{set.setNumber}</small>{speedChampionsSetName(set, locale)}</span></Link></th>
+            <td>{market.askingLowCents == null ? "—" : <>{formatLegoPrice(market.askingLowCents, locale)}{market.askingHighCents != null && market.askingHighCents !== market.askingLowCents && ` – ${formatLegoPrice(market.askingHighCents, locale)}`}</>}</td>
+            <td>{sales || "—"}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p className="mt-4 text-sm text-muted-foreground">{it ? "I prezzi negli annunci escludono la spedizione. Le vendite osservate si riferiscono a set dichiarati nuovi." : "Listing prices exclude shipping. Observed sales cover sets listed as new."}</p>
+    </div>
+  )
+
+  if (inApp) {
+    const setsWithData = entries.filter(({ market, sales }) => market.askingCount > 0 || sales > 0).length
+    const listings = entries.reduce((total, { market }) => total + market.askingCount, 0)
+
+    return (
+      <div className="flex flex-col gap-8 md:gap-10">
+        <header>
+          <h1 className="text-3xl font-semibold tracking-tight text-navy">{copy("Valori di mercato", "Market values")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{setsWithData} {copy("set con dati di mercato", "sets with market data")} · {listings} {copy("annunci osservati", "observed listings")}</p>
+        </header>
+
+        <section className="rounded-[28px] border border-border bg-[#f8fafc] p-4 md:p-6 lg:p-8">
+          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-navy md:text-4xl">{copy("Prezzi e vendite, set per set.", "Prices and sales by set.")}</h2>
+          <details className="mb-4 rounded-xl border border-border bg-white p-4 text-sm">
+            <summary className="cursor-pointer font-semibold text-navy">{copy("Come leggere questi dati", "How to read this data")}</summary>
+            <ul className="mt-3 space-y-2 text-muted-foreground">
+              {evidence.map(({ title, description }) => <li key={title}><strong>{title}.</strong> {description}</li>)}
+            </ul>
+          </details>
+          {marketTable}
+        </section>
+      </div>
+    )
+  }
 
   return (
     <section>
@@ -62,17 +104,8 @@ export async function LegoMarketPage({ locale }: { locale: PublicLocale }) {
         <h2>{copy("Prezzi e vendite, set per set.", "Prices and sales by set.")}</h2>
         <p className="mt-3 text-muted-foreground">{copy("Apri la scheda per vedere le condizioni, le date e le eventuali vendite rilevate.", "Open a set page to see condition, observation dates and any recorded sales.")}</p>
       </div>
-      <div className="racing-table-scroll" role="region" tabIndex={0} aria-label={it ? "Dati di mercato per set" : "Market data by set"}>
-        <table className="racing-market-table">
-          <thead><tr><th scope="col">{it ? "Set LEGO" : "LEGO set"}</th><th scope="col">{it ? "Prezzi negli annunci" : "Listing prices"}</th><th scope="col">{it ? "Vendite osservate" : "Observed sales"}</th></tr></thead>
-          <tbody>{entries.map(({ set, market, sales }) => <tr key={set.setNumber}>
-            <th scope="row"><Link href={speedChampionsPath(set.setNumber, locale)}><Image alt="" width={58} height={48} src={setImagePath(set.setNumber, "box")} /><span><small>#{set.setNumber}</small>{speedChampionsSetName(set, locale)}</span></Link></th>
-            <td>{market.askingLowCents == null ? "—" : <>{formatLegoPrice(market.askingLowCents, locale)}{market.askingHighCents != null && market.askingHighCents !== market.askingLowCents && ` – ${formatLegoPrice(market.askingHighCents, locale)}`}</>}</td>
-            <td>{sales || "—"}</td>
-          </tr>)}</tbody>
-        </table>
-      </div>
-      <p className="mt-4 text-sm text-muted-foreground">{it ? "I prezzi negli annunci escludono la spedizione. Le vendite osservate si riferiscono a set dichiarati nuovi." : "Listing prices exclude shipping. Observed sales cover sets listed as new."}</p>
+      {marketTable}
+
     </section>
   )
 }
