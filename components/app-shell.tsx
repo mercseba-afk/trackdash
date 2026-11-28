@@ -33,7 +33,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { getSpeedChampionsAccessAction } from "@/lib/actions/speed-champions-access"
 import { messagingInboxes } from "@/lib/messaging-inbox"
 import { getUnreadMessagingCountAction } from "@/lib/actions/messaging"
 import { createClient } from "@/lib/supabase/client"
@@ -99,6 +98,7 @@ const SPEED_CHAMPIONS_MOBILE_NAV: NavItem[] = [
 
 function isActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === "/dashboard"
+  if (href === "/shop") return pathname === "/shop" || pathname.startsWith("/shop/")
   if (href === "/catalog" && (pathname === "/market" || pathname.startsWith("/market/"))) return true
   return pathname === href || pathname.startsWith(href + "/")
 }
@@ -225,18 +225,7 @@ export function AppShell({ children, contentMode = "app", vertical = "mini4wd", 
     pathname.startsWith("/en/speed-champions/market/")
   )
   const shopAccess = Boolean(user)
-  const [speedChampionsAccess, setSpeedChampionsAccess] = React.useState(false)
-  React.useEffect(() => {
-    let current = true
-    setSpeedChampionsAccess(false)
-    if (user?.id && !isSpeedChampions) {
-      getSpeedChampionsAccessAction()
-        .then((allowed) => { if (current) setSpeedChampionsAccess(allowed) })
-        .catch(() => { if (current) setSpeedChampionsAccess(false) })
-    }
-    return () => { current = false }
-  }, [isSpeedChampions, user?.id])
-  const shopItem: NavItem = { href: locale === "en" ? "/en/shop" : "/shop", labelKey: "", label: locale === "it" ? "In vendita" : "For sale", icon: Store }
+  const shopItem: NavItem = { href: "/shop?inApp=1", labelKey: "", label: locale === "it" ? "In vendita" : "For sale", icon: Store }
   const showNavItem = (item: NavItem) => showSpeedChampionsPersonalLists || (item.labelKey !== "nav.collection" && item.labelKey !== "nav.wishlist")
   const speedChampionsNav = (items: NavItem[]) => items.filter(showNavItem).map((item) =>
     item === SPEED_CHAMPIONS_CATALOG && locale === "en" ? { ...item, href: `/en${item.href}` } : item,
@@ -293,12 +282,10 @@ export function AppShell({ children, contentMode = "app", vertical = "mini4wd", 
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 md:h-[72px] md:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
-            <Link href="/dashboard" aria-label="TrackDash dashboard" className="shrink-0">
+            <Link href={isSpeedChampions ? "/speed-champions" : "/dashboard"} aria-label="TrackDash dashboard" className="shrink-0">
               <BrandMark className="h-10 w-[118px] sm:h-[62px] sm:w-[186px]" />
             </Link>
-            {(isSpeedChampions || speedChampionsAccess) && (
-              <CollectibleVerticalSwitch active={vertical} />
-            )}
+            <CollectibleVerticalSwitch active={vertical} />
           </div>
 
           <nav className="hidden items-center gap-1 lg:flex">
