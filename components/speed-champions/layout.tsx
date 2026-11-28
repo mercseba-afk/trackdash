@@ -1,4 +1,3 @@
-import { SpeedChampionsDisclaimer } from "@/components/speed-champions/disclaimer"
 import { RacingCatalogNav } from "@/components/racing-studio/catalog-nav"
 import { isRacingStudioEnabled, isRacingStudioPreview } from "@/lib/racing-studio"
 import { speedChampionsCatalogIsVisible } from "@/lib/lego/catalog-visibility"
@@ -18,9 +17,6 @@ export default async function SpeedChampionsLayout({ children, locale }: { child
   return (
     <AppShell vertical="speedchampions" showSpeedChampionsPersonalLists={hasPersonalLists}>
       {children}
-      <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
-        <SpeedChampionsDisclaimer locale={locale} />
-      </p>
     </AppShell>
   )
 }
