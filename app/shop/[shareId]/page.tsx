@@ -16,9 +16,9 @@ export const dynamic = "force-dynamic"
 export default async function ShopCopyPage({ params, searchParams }: { params: Promise<{ shareId: string }>; searchParams?: Promise<{ catalog?: string | string[]; inApp?: string }> }) {
   const { shareId } = await params
   const preview = isRacingStudioPreview()
-  const params = await searchParams
-  const lego = selectedRacingCatalog(params?.catalog) === "lego"
-  const inApp = params?.inApp === "1"
+  const resolvedSearchParams = await searchParams
+  const lego = selectedRacingCatalog(resolvedSearchParams?.catalog) === "lego"
+  const inApp = resolvedSearchParams?.inApp === "1"
   const copies = lego ? [] : await getShopCopies(shareId)
   if (!copies.length) notFound()
   const content = <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6 lg:px-8"><ShopScreen preview={preview} copies={copies} detail lego={lego} appMode={inApp} /></div>
