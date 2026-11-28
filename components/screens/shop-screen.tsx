@@ -147,7 +147,7 @@ export function ShopScreen({ copies, detail = false, preview = false, lego = fal
       <p className="mt-5 border-t border-slate-100 pt-4 text-xs leading-5 text-muted-foreground">{it ? "Pagamento e spedizione vengono concordati direttamente tra i collezionisti." : "Collectors arrange payment and shipping directly with each other."}</p>
     </section> : null}
     {!detail ? <div className="flex flex-col gap-4 rounded-2xl border border-blue-100 bg-[#f2f6ff] p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div><p className="font-semibold text-navy">{it ? "Hai delle release da vendere?" : "Have releases to sell?"}</p><p className="mt-1 text-sm text-muted-foreground">{it ? "Aggiungile alla tua collezione e fai il tuo prezzo." : "Add them to your collection and set your price."}</p></div>
+      <div><p className="font-semibold text-navy">{lego ? (it ? "Hai dei set da vendere?" : "Have sets to sell?") : (it ? "Hai delle release da vendere?" : "Have releases to sell?")}</p><p className="mt-1 text-sm text-muted-foreground">{lego ? (it ? "Aggiungili alla tua collezione e fai il tuo prezzo." : "Add them to your collection and set your price.") : (it ? "Aggiungile alla tua collezione e fai il tuo prezzo." : "Add them to your collection and set your price.")}</p></div>
       <Button render={<Link href={user ? collectionHref : `/signup?next=${encodeURIComponent(collectionHref)}`} />}>{user ? (it ? "Vai alla collezione" : "Go to collection") : (it ? "Crea account gratuito" : "Create free account")}</Button>
     </div> : null}
     <Dialog open={authPrompt} onOpenChange={setAuthPrompt}>
