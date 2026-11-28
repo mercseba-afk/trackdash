@@ -85,16 +85,13 @@ const SPEED_CHAMPIONS_CATALOG: NavItem = {
   href: "/speed-champions/catalog", labelKey: "nav.catalog", icon: LibraryBig,
 }
 const SPEED_CHAMPIONS_DESKTOP_NAV: NavItem[] = [
-  { href: "/speed-champions", labelKey: "nav.dashboard", icon: LayoutDashboard },
   SPEED_CHAMPIONS_CATALOG,
   { href: "/speed-champions/collection", labelKey: "nav.collection", icon: Boxes },
-  { href: "/speed-champions/wishlist", labelKey: "nav.wishlist", icon: Heart },
+  { href: "/speed-champions/scanner", labelKey: "nav.scanner", icon: ScanLine },
+  { href: "/shop?inApp=1&catalog=lego", labelKey: "", label: "In vendita", icon: Store },
   { href: "/speed-champions/messages", labelKey: "nav.messages", icon: MessageCircle },
 ]
-const SPEED_CHAMPIONS_MOBILE_NAV: NavItem[] = [
-  ...SPEED_CHAMPIONS_DESKTOP_NAV,
-  { href: "/profile", labelKey: "menu.profile", icon: UserIcon },
-]
+const SPEED_CHAMPIONS_MOBILE_NAV: NavItem[] = SPEED_CHAMPIONS_DESKTOP_NAV
 
 function isActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === "/dashboard"
