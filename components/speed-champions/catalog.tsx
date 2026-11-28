@@ -32,50 +32,55 @@ export function SpeedChampionsCatalog({ marketSummaries, locale, initialQuery }:
   const filtered = Boolean(filters.query || filters.brand || filters.year || filters.status || filters.format)
   return (
     <div className="space-y-7">
-      <section className="racing-lego-catalog-hero relative overflow-hidden rounded-3xl bg-[#102843] px-6 py-6 text-white sm:px-9 sm:py-9">
-        <div
-          className="absolute -right-16 -top-24 size-80 rounded-full border-[45px] border-white/5"
-          aria-hidden="true"
-        />
-        <p className="relative text-xs font-semibold uppercase tracking-[0.2em] text-sky-200">
-          TrackDash · LEGO Speed Champions
-        </p>
-        <h1 className="relative mt-3 max-w-2xl text-2xl font-semibold tracking-tight sm:text-4xl">
-          {copy("Le auto che ami.", "The cars you love.")}
-          <br />
-          {copy("Un set alla volta.", "One set at a time.")}
-        </h1>
-        <p className="relative mt-4 max-w-xl text-sm leading-6 text-slate-200">
-          {copy("Esplora le confezioni, ritrova il codice esatto e scopri i set usciti dal catalogo LEGO.", "Explore the sets, find the exact set number and see which models LEGO has retired.")}
-        </p>
-        <div className="relative mt-7 flex flex-wrap gap-6 text-sm">
-          <span>
-            <strong className="text-xl">{speedChampionsSets.length}</strong> {copy("set in catalogo", "sets in the catalogue")}
-          </span>
-          <span>
-            <strong className="text-xl">{brands.length}</strong> {copy("marchi auto", "car brands")}
-          </span>
-          <span>{copy("Dal 2019 al 2025", "2019 to 2025")}</span>
+      <section className="racing-catalog-hero overflow-hidden rounded-3xl border border-brand/10 bg-gradient-to-br from-white via-white to-brand/5 shadow-[0_18px_50px_rgba(15,23,42,0.05)]">
+        <div className="flex flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6 lg:flex-row lg:items-end lg:justify-between lg:px-8 lg:py-7">
+          <div className="max-w-2xl">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">TRACKDASH · LEGO SPEED CHAMPIONS</p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              {copy("Catalogo LEGO Speed Champions", "LEGO Speed Champions catalog")}
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+              {copy("Esplora i set, cerca il codice esatto e scopri quelli usciti dal catalogo LEGO.", "Explore the sets, find the exact set number and see which models LEGO has retired.")}
+            </p>
+          </div>
+
+          <div className="shrink-0 rounded-2xl border border-border/60 bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{copy("Set nel catalogo", "Sets in catalog")}</p>
+            <p className="mt-0.5 text-2xl font-semibold tabular-nums text-foreground">{speedChampionsSets.length}</p>
+            <p className="text-xs text-muted-foreground">{copy("Set disponibili", "Available sets")}</p>
+          </div>
+        </div>
+
+        <div className="border-t border-brand/10 bg-white/70 p-3 sm:p-4 lg:px-6">
+          <div className="relative">
+            <Search aria-hidden="true" className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-brand" />
+            <input
+              id="lego-search"
+              type="search"
+              value={filters.query ?? ""}
+              onChange={(e) => update("query", e.target.value)}
+              placeholder={copy("Codice, auto o serie: 76934, Ferrari, Formula 1…", "Set number, car or series: 76934, Ferrari, Formula 1…")}
+              className="h-12 w-full rounded-xl border border-border/70 bg-white pl-10 pr-10 text-sm shadow-sm focus-visible:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+              aria-label={copy("Cerca nel catalogo LEGO", "Search the LEGO catalog")}
+            />
+            {filters.query ? (
+              <button
+                type="button"
+                onClick={() => update("query", "")}
+                className="absolute right-3 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label={copy("Cancella ricerca", "Clear search")}
+              >
+                <X className="size-3.5" />
+              </button>
+            ) : null}
+          </div>
         </div>
       </section>
-      <section aria-label={copy("Ricerca e filtri", "Search and filters")} className="rounded-2xl border border-slate-200 bg-white p-5">
-        <label htmlFor="lego-search" className="text-sm font-semibold">
-          {copy("Trova il prossimo set", "Find your next set")}
-        </label>
-        <div className="relative mt-2">
-          <Search aria-hidden="true" className="absolute left-3 top-3.5 size-5 text-slate-400" />
-          <input
-            id="lego-search"
-            type="search"
-            value={filters.query ?? ""}
-            onChange={(e) => update("query", e.target.value)}
-            placeholder={copy("Codice, auto o serie: 76934, Ferrari, Formula 1…", "Set number, car or series: 76934, Ferrari, Formula 1…")}
-            className="h-12 w-full rounded-xl border border-slate-200 pl-11 pr-4 text-sm focus-visible:outline-2 focus-visible:outline-blue-600"
-          />
-        </div>
+      <section aria-label={copy("Filtri catalogo", "Catalog filters")} className="rounded-2xl border border-border/70 bg-card p-3.5 shadow-[0_8px_26px_rgba(15,23,42,0.035)] sm:p-4">
+        <p className="text-sm font-semibold">{copy("Filtra il catalogo", "Filter the catalog")}</p>
         <button
           type="button"
-          className="mt-4 text-sm font-medium text-blue-700 lg:hidden"
+          className="mt-3 text-sm font-medium text-brand lg:hidden"
           aria-expanded={showFilters}
           aria-controls="lego-filters"
           onClick={() => setShowFilters((value) => !value)}
