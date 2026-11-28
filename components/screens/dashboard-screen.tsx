@@ -18,6 +18,7 @@ import {
 import { collectionReferenceCaption } from "@/lib/market/collection-valuation"
 import { formatMoney } from "@/lib/format"
 import { observedMarketAskLabel, observedMarketDisplayKind, observedMarketDisplayLabel } from "@/lib/market/presentation"
+import type { LegoMarketSummary } from "@/lib/lego/market"
 import type { Product } from "@/lib/types"
 import { StatCard } from "@/components/stat-card"
 import { ProductImage } from "@/components/catalog/product-image"
@@ -32,9 +33,10 @@ import { LegoDashboardPanel, type LegoDashboardEntry } from "@/components/screen
 import { setMyDashboardCatalogAction, type DashboardCatalog } from "@/lib/actions/profile"
 import { toast } from "sonner"
 
-export function DashboardScreen({ catalogProducts, initialCatalog = "mini4wd", legoCollection, legoWishlist }: {
+export function DashboardScreen({ catalogProducts, initialCatalog = "mini4wd", legoCollection, legoWishlist, legoMarketSummaries }: {
   catalogProducts: Product[]
   initialCatalog?: DashboardCatalog
+  legoMarketSummaries?: Record<string, LegoMarketSummary>
   legoCollection: LegoDashboardEntry[]
   legoWishlist: LegoDashboardEntry[]
 }) {
@@ -77,7 +79,7 @@ export function DashboardScreen({ catalogProducts, initialCatalog = "mini4wd", l
     return <div className="flex flex-col gap-6">
       <Header username={user?.username} vertical="lego" />
       <DashboardUniversePicker value={activeCatalog} pending={isSavingCatalog} onChange={selectCatalog} />
-      <LegoDashboardPanel collection={legoCollection} wishlist={legoWishlist} />
+      <LegoDashboardPanel collection={legoCollection} wishlist={legoWishlist} marketSummaries={legoMarketSummaries} />
     </div>
   }
 
