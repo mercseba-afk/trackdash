@@ -44,6 +44,8 @@ export function ShopScreen({ copies, detail = false, preview = false, lego = fal
   const catalogSuffix = lego ? "catalog=lego" : ""
   const appQuery = appMode ? `inApp=1${catalogSuffix ? `&${catalogSuffix}` : ""}` : catalogSuffix
   const shopHref = appMode ? `/shop?${appQuery}` : `${localizePublicPath("/shop", locale)}${catalogSuffix ? `?${catalogSuffix}` : ""}`
+  const collectionHref = appMode && lego ? "/speed-champions/collection" : "/collection"
+  const catalogHref = appMode && lego ? "/speed-champions/catalog" : "/catalog"
   const copyHref = (id: string) => appMode ? `/shop/${id}?${appQuery}` : `${localizePublicPath("/shop", locale)}/${id}${catalogSuffix ? `?${catalogSuffix}` : ""}`
   const returnTo = copy ? appMode ? `/shop/${copy.id}?${appQuery}&offer=1` : `${shopHref}/${copy.id}?offer=1` : shopHref
   const signupHref = `/signup?next=${encodeURIComponent(returnTo)}`
@@ -64,7 +66,7 @@ export function ShopScreen({ copies, detail = false, preview = false, lego = fal
   return <div className="space-y-6 pb-16">
     {preview && <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">{it ? "Gli annunci dei collezionisti saranno visibili sul sito pubblico." : "Collector listings will be visible on the public site."}</p>}
     {detail && copy ? <>
-      <Link href={`${shopHref}${catalogSuffix}`} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-brand"><ArrowLeft className="size-4" />{it ? "Torna al mercatino" : "Back to marketplace"}</Link>
+      <Link href={shopHref} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-brand"><ArrowLeft className="size-4" />{it ? "Torna al mercatino" : "Back to marketplace"}</Link>
       <div className="grid gap-7 lg:grid-cols-[1.15fr_1fr] lg:items-start">
         <CopyImage key={copy.imageUrl} copy={copy} large />
         <div className="space-y-5 rounded-2xl border bg-white p-5 md:p-7">
@@ -74,7 +76,7 @@ export function ShopScreen({ copies, detail = false, preview = false, lego = fal
           <div className="rounded-xl bg-[#f2f6ff] p-5"><p className="text-xs font-medium text-muted-foreground">{it ? "Prezzo richiesto" : "Asking price"}</p><p className={copy.askingPrice != null ? "mt-1 text-3xl font-semibold tracking-tight text-navy" : "mt-2 text-lg font-medium text-slate-600"}>{price(copy)}</p><p className="mt-3 text-sm text-muted-foreground">{it ? "Proposto da" : "Offered by"} {preview ? <span className="font-medium">{copy.username}</span> : <Link href={`/collectors/${encodeURIComponent(copy.username)}`} className="font-medium text-brand">{copy.username}</Link>}</p></div>
           <Button className="h-12 w-full gap-2" disabled={preview || copy.isMine || !hydrated} onClick={makeOffer}><HandCoins className="size-4" />{copy.isMine ? (it ? "La tua copia" : "Your copy") : (it ? "Fai un’offerta" : "Make an offer")}</Button>
           <p className="text-sm leading-6 text-muted-foreground">{it ? "Invia la tua proposta e continua la trattativa nei messaggi. Concordate insieme spedizione e pagamento." : "Send your offer and continue in messages. Agree shipping and payment with the collector."}</p>
-          <Link href={localizePublicPath(copy.releaseHref, locale)} className="inline-flex items-center gap-1 text-sm font-semibold text-brand">{it ? "Scopri tutti i dettagli della release" : "Explore the release details"}<ArrowUpRight className="size-4" /></Link>
+          <Link href={appMode && lego ? `/speed-champions/catalog/${encodeURIComponent(copy.itemNumber ?? "")}` : appMode ? copy.releaseHref : localizePublicPath(copy.releaseHref, locale)} className="inline-flex items-center gap-1 text-sm font-semibold text-brand">{it ? "Scopri tutti i dettagli della release" : "Explore the release details"}<ArrowUpRight className="size-4" /></Link>
         </div>
       </div>
     </> : <>
@@ -82,7 +84,7 @@ export function ShopScreen({ copies, detail = false, preview = false, lego = fal
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-brand"><Store className="size-4" />{it ? "Tra collezionisti" : "Collector to collector"}</div>
         {studio
           ? <h2 className="mt-4 text-3xl font-semibold tracking-tight text-navy md:text-4xl">{lego ? (it ? "LEGO Speed Champions in vendita" : "LEGO Speed Champions for sale") : (it ? "Mini 4WD in vendita tra collezionisti" : "Mini 4WD for sale by collectors")}</h2>
-          : <h1 className="mt-4 text-3xl font-semibold tracking-tight text-navy md:text-4xl">{it ? "Mini 4WD in vendita tra collezionisti" : "Mini 4WD for sale by collectors"}</h1>}
+          : <h1 className="mt-4 text-3xl font-semibold tracking-tight text-navy md:text-4xl">{lego ? (it ? "Set LEGO in vendita tra collezionisti" : "LEGO sets for sale by collectors") : (it ? "Mini 4WD in vendita tra collezionisti" : "Mini 4WD for sale by collectors")}</h1>}
         <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">{it ? "Scopri le release disponibili, confronta i prezzi richiesti e contatta i collezionisti. Crea un account gratuito per fare la tua offerta." : "Explore available releases, compare asking prices and connect with collectors. Create a free account to make your offer."}</p>
       </section>
       <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-medium text-muted-foreground">{visible.length} {it ? (visible.length === 1 ? "copia disponibile" : "copie disponibili") : (visible.length === 1 ? "available copy" : "available copies")}</p><div className="relative w-full sm:w-80"><Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label={it ? "Cerca tra le copie in vendita" : "Search copies for sale"} placeholder={it ? "Cerca modello, release o codice…" : "Search model, release or code…"} className="pl-9" value={search} onChange={(event) => setSearch(event.target.value)} /></div></div>
@@ -124,7 +126,7 @@ export function ShopScreen({ copies, detail = false, preview = false, lego = fal
             </Link>
           ))}
         </div>
-      ) : <div className="rounded-2xl border border-dashed p-10 text-center"><Store className="mx-auto size-9 text-brand/50" /><h2 className="mt-3 font-semibold">{it ? (needle ? "Prova un’altra ricerca" : "La vetrina aspetta le prime copie") : (needle ? "Try another search" : "The marketplace is ready for the first copies")}</h2><p className="mt-2 text-sm text-muted-foreground">{lego ? (it ? "Scopri i set Speed Champions nel catalogo." : "Explore the Speed Champions catalog.") : (it ? "Ne hai una da proporre? Aprila alle offerte dalla tua collezione." : "Have a copy to offer? Make it available from your collection.")}</p><Button className="mt-4" render={<Link href={lego ? localizePublicPath("/speed-champions/catalog", locale) : preview ? "/login" : "/collection"} />}>{lego ? (it ? "Vai al catalogo LEGO" : "Open the LEGO catalog") : (it ? "Vai alla collezione" : "Go to collection")}</Button></div>}
+      ) : <div className="rounded-2xl border border-dashed p-10 text-center"><Store className="mx-auto size-9 text-brand/50" /><h2 className="mt-3 font-semibold">{it ? (needle ? "Prova un’altra ricerca" : "La vetrina aspetta le prime copie") : (needle ? "Try another search" : "The marketplace is ready for the first copies")}</h2><p className="mt-2 text-sm text-muted-foreground">{lego ? (it ? "Scopri i set Speed Champions nel catalogo." : "Explore the Speed Champions catalog.") : (it ? "Ne hai una da proporre? Aprila alle offerte dalla tua collezione." : "Have a copy to offer? Make it available from your collection.")}</p><Button className="mt-4" render={<Link href={lego ? catalogHref : preview ? "/login" : collectionHref} />}>{lego ? (it ? "Vai al catalogo LEGO" : "Open the LEGO catalog") : (it ? "Vai alla collezione" : "Go to collection")}</Button></div>}
     </>}
     {!detail ? <section aria-labelledby="marketplace-how" className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
       <h2 id="marketplace-how" className="text-xl font-semibold tracking-tight text-navy">{it ? "Come funziona il mercatino" : "How the marketplace works"}</h2>
@@ -146,7 +148,7 @@ export function ShopScreen({ copies, detail = false, preview = false, lego = fal
     </section> : null}
     {!detail ? <div className="flex flex-col gap-4 rounded-2xl border border-blue-100 bg-[#f2f6ff] p-5 sm:flex-row sm:items-center sm:justify-between">
       <div><p className="font-semibold text-navy">{it ? "Hai delle release da vendere?" : "Have releases to sell?"}</p><p className="mt-1 text-sm text-muted-foreground">{it ? "Aggiungile alla tua collezione e fai il tuo prezzo." : "Add them to your collection and set your price."}</p></div>
-      <Button render={<Link href={user ? "/collection" : "/signup?next=%2Fcollection"} />}>{user ? (it ? "Vai alla collezione" : "Go to collection") : (it ? "Crea account gratuito" : "Create free account")}</Button>
+      <Button render={<Link href={user ? collectionHref : `/signup?next=${encodeURIComponent(collectionHref)}`} />}>{user ? (it ? "Vai alla collezione" : "Go to collection") : (it ? "Crea account gratuito" : "Create free account")}</Button>
     </div> : null}
     <Dialog open={authPrompt} onOpenChange={setAuthPrompt}>
       <DialogContent className="sm:max-w-md">
