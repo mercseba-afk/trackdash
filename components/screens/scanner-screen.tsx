@@ -26,7 +26,7 @@ type ScannerWindow = Window & typeof globalThis & {
   BarcodeDetector?: BarcodeDetectorConstructor
 }
 
-export function ScannerScreen({ products, vertical = "mini4wd" }: { products: Product[]; vertical?: "mini4wd" | "speedchampions" }) {
+export function ScannerScreen({ products }: { products: Product[] }) {
   const { locale } = useI18n()
   const it = locale === "it"
   const [manual, setManual] = React.useState("")
@@ -251,12 +251,12 @@ export function ScannerScreen({ products, vertical = "mini4wd" }: { products: Pr
         </Card>
       ) : null}
 
-      {result ? <ScanResult vertical={vertical} product={result.product} matchedReleaseId={result.releaseId} onScanAgain={() => { setResult(null); setNotFoundCode(null); void startCamera() }} /> : null}
+      {result ? <ScanResult product={result.product} matchedReleaseId={result.releaseId} onScanAgain={() => { setResult(null); setNotFoundCode(null); void startCamera() }} /> : null}
     </div>
   )
 }
 
-function ScanResult({ product, matchedReleaseId, onScanAgain, vertical = "mini4wd" }: { product: Product; matchedReleaseId?: string; onScanAgain: () => void; vertical?: "mini4wd" | "speedchampions" }) {
+function ScanResult({ product, matchedReleaseId, onScanAgain }: { product: Product; matchedReleaseId?: string; onScanAgain: () => void }) {
   const { locale, t } = useI18n()
   const it = locale === "it"
   const marketSignals = useMarketSignals()
@@ -264,9 +264,7 @@ function ScanResult({ product, matchedReleaseId, onScanAgain, vertical = "mini4w
   React.useEffect(() => setReleaseId(resolveRelease(product, matchedReleaseId).id), [product, matchedReleaseId])
   const release: ProductRelease = resolveRelease(product, releaseId)
   const marketSignal = marketSignals[release.id] ?? null
-  const releaseHref = vertical === "speedchampions"
-    ? `/speed-champions/catalog/${encodeURIComponent(release.itemNumber ?? product.id)}`
-    : `/catalog/${product.id}/releases/${release.id}`
+  const releaseHref = `/catalog/${product.id}/releases/${release.id}`
 
   return (
     <Card className="overflow-hidden rounded-3xl border-brand/30 shadow-[0_12px_35px_rgba(15,23,42,0.05)]">
@@ -277,7 +275,7 @@ function ScanResult({ product, matchedReleaseId, onScanAgain, vertical = "mini4w
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Link href={releaseHref} className="text-xl font-semibold tracking-tight hover:text-brand">{release.editionName}</Link>
             <p className="text-sm text-muted-foreground">{product.name}</p>
-            <p className="font-mono text-xs text-muted-foreground">{vertical === "speedchampions" ? `Set #${release.itemNumber ?? "—"} · ${release.releaseYear ?? "—"}` : `#${release.itemNumber ?? "—"} · ${release.releaseYear ?? "—"} · ${release.chassis ?? "—"}`}</p>
+            <p className="font-mono text-xs text-muted-foreground">`#${release.itemNumber ?? "—"} · ${release.releaseYear ?? "—"} · ${release.chassis ?? "—"}`</p>
             <div className="flex flex-wrap items-center gap-1.5">{(release.rarity ?? product.rarity) ? <RarityBadge rarity={(release.rarity ?? product.rarity)!} /> : null}<Badge variant="outline">{product.series}</Badge></div>
             <div className="mt-1"><MarketSignalInline signal={marketSignal} showStartingPrice /></div>
           </div>
