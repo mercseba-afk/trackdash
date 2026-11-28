@@ -86,9 +86,11 @@ export function RacingShell({ children }: { children: React.ReactNode }) {
           <div><strong>TrackDash</strong>{navItems.slice(1).map(([path, label]) => <Link key={path} href={href(path)}>{label}</Link>)}</div>
           <div><strong>{it ? "Account e informazioni" : "Account and information"}</strong><Link href={user ? "/dashboard" : "/login"}>{user ? (it ? "Il tuo account" : "Your account") : (it ? "Accedi" : "Sign in")}</Link><Link href={href("/privacy")}>Privacy</Link><Link href={href("/terms")}>{it ? "Condizioni d’uso" : "Terms of use"}</Link></div>
         </div>
-        <p className="racing-wrap racing-footer-note">{it ? "In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei." : "As an Amazon Associate I earn from qualifying purchases."}</p>
-        <p className="racing-wrap racing-footer-note"><SpeedChampionsDisclaimer locale={locale} /></p>
-        <p className="racing-wrap racing-footer-note">Powered by <a className="underline underline-offset-2" href="https://xebdesign.it/" target="_blank" rel="noopener noreferrer">Xebdesign</a></p>
+        <p className="racing-wrap racing-footer-note" style={{ fontSize: "0.75rem" }}>
+          {it ? "In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei." : "As an Amazon Associate I earn from qualifying purchases."}
+          {" · "}<SpeedChampionsDisclaimer locale={locale} />
+          {" · Powered by "}<a className="underline underline-offset-2" href="https://xebdesign.it/" target="_blank" rel="noopener noreferrer">Xebdesign</a>
+        </p>
       </footer>
     </div>
   )
