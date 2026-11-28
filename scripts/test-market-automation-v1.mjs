@@ -190,7 +190,7 @@ ok("eBay hourly dispatcher only scans one due Release per call, without retries 
   const workflow = readFileSync(new URL("../.github/workflows/ebay-market-watch.yml", import.meta.url), "utf8")
   const route = readFileSync(new URL("../app/api/cron/ebay-scan/route.ts", import.meta.url), "utf8")
   const worker = readFileSync(new URL("../lib/market/automation/ebay-worker.ts", import.meta.url), "utf8")
-  assert.match(workflow, /cron: '17 \* \* \* \*'/)
+  assert.match(workflow, /cron: '43 \* \* \* \*'/)
   assert.doesNotMatch(workflow, /cron: '17 \*\/3/)
   assert.match(route, /runEbayActiveMarketScanBatch\(1\)/)
   assert.match(worker, /trackdash_claim_ebay_active_jobs/)
