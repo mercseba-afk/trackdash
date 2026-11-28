@@ -5,10 +5,11 @@ import { diagnoseScanResponse } from "./ebay-market-watch-diagnostics.mjs"
 // Follow-ups are NEW queue claims, never retries. The DB claim RPC owns the
 // atomic 24-attempt Rome-day allowance, including failures and abandoned claims.
 export async function continueCatchup(initialBody, {
-  token, url, maxCalls = 4, fetchImpl = fetch, now = Date.now,
+  token, url, maxCalls, scheduled = false, fetchImpl = fetch, now = Date.now,
   emit = (value) => console.log(JSON.stringify(value)),
 } = {}) {
-  const limit = Math.max(1, Math.min(4, Math.floor(Number(maxCalls) || 4)))
+  const ceiling = scheduled ? 8 : 4
+  const limit = Math.max(1, Math.min(ceiling, Math.floor(Number(maxCalls) || ceiling)))
   let body = initialBody
   const deadline = now() + 180_000
   let calls = 1
@@ -48,7 +49,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await continueCatchup(readFileSync(process.argv[2], "utf8"), {
       token: process.env.TRACKDASH_SCAN_TOKEN,
       url: process.env.SCAN_URL,
-      maxCalls: process.env.TRACKDASH_SCAN_MAX_CALLS ?? 4,
+      maxCalls: process.env.TRACKDASH_SCAN_MAX_CALLS,
+      scheduled: process.env.GITHUB_EVENT_NAME === "schedule",
     })
   } catch {
     // Never echo exceptions, response bodies, URLs, tokens or seller details.

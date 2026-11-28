@@ -43,3 +43,11 @@ test('old Production cannot silently run full cycles as eBay-only follow-ups', a
 })
 test('caller cannot raise the four-call bound', async () => { const r = runner([], { maxCalls: 999 }); assert.equal(await r.run(), 4) })
 test('token cannot be sent to another host', async () => { const r = runner([], { url: 'https://other.invalid/api/cron/ebay-scan' }); await assert.rejects(r.run(), /INVALID_TARGET/); assert.equal(r.calls.length, 0) })
+
+test('scheduled runs can claim eight jobs sequentially, with a hard ceiling of eight', async () => {
+  for (const maxCalls of [undefined, 999]) {
+    const r = runner([], { scheduled: true, maxCalls })
+    assert.equal(await r.run(), 8)
+    assert.equal(r.calls.length, 7)
+  }
+})
