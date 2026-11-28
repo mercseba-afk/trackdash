@@ -100,7 +100,7 @@ test('ordinary collector mobile navigation ends with shop and messages', () => {
   }
   walk(tree)
   const bottom = navs.at(-1)
-  assert.deepEqual(Array.from(bottom.props.children, node => node.props.href), ['/catalog', '/collection', '/scanner', '/shop', '/messages'])
+  assert.deepEqual(Array.from(bottom.props.children, node => node.props.href), ['/catalog', '/collection', '/scanner', '/shop?inApp=1', '/messages'])
 })
 
 test('anonymous offer click opens account invitation with exact-copy return, signed-in click opens offer', () => {
