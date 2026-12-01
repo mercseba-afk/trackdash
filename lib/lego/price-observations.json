@@ -481,5 +481,44 @@
     "kind": "asking",
     "observedAt": "2026-12-01",
     "merchantName": "LEGO Shop"
+  },
+  {
+    "setNumber": "77253",
+    "itemId": "lego-shop-it-77253",
+    "sourceUrl": "https://www.lego.com/it-it/product/bugatti-vision-gt-hyper-sports-car-77253",
+    "itemPriceCents": 2799,
+    "displayedBuyerFeeCents": 0,
+    "currency": "EUR",
+    "itemLocation": "Italia",
+    "condition": "nuovo",
+    "kind": "asking",
+    "observedAt": "2026-12-01",
+    "merchantName": "LEGO Shop"
+  },
+  {
+    "setNumber": "77257",
+    "itemId": "lego-shop-it-77257",
+    "sourceUrl": "https://www.lego.com/it-it/product/mclaren-w1-77257",
+    "itemPriceCents": 2799,
+    "displayedBuyerFeeCents": 0,
+    "currency": "EUR",
+    "itemLocation": "Italia",
+    "condition": "nuovo",
+    "kind": "asking",
+    "observedAt": "2026-12-01",
+    "merchantName": "LEGO Shop"
+  },
+  {
+    "setNumber": "77244",
+    "itemId": "lego-shop-it-77244",
+    "sourceUrl": "https://www.lego.com/it-it/product/mercedes-amg-f1-w15-race-car-77244",
+    "itemPriceCents": 2699,
+    "displayedBuyerFeeCents": 0,
+    "currency": "EUR",
+    "itemLocation": "Italia",
+    "condition": "nuovo",
+    "kind": "asking",
+    "observedAt": "2026-12-01",
+    "merchantName": "LEGO Shop"
   }
 ]
