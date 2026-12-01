@@ -403,5 +403,44 @@
     "shippingPriceCents": 490,
     "pickupOnly": false,
     "note": "Acquisto online con consegna indicata."
+  },
+  {
+    "setNumber": "77255",
+    "itemId": "lego-shop-it-77255",
+    "sourceUrl": "https://www.lego.com/it-it/product/lightning-mcqueen-77255",
+    "itemPriceCents": 2799,
+    "displayedBuyerFeeCents": 0,
+    "currency": "EUR",
+    "itemLocation": "Italia",
+    "condition": "nuovo",
+    "kind": "asking",
+    "observedAt": "2026-12-01",
+    "merchantName": "LEGO Shop"
+  },
+  {
+    "setNumber": "77256",
+    "itemId": "lego-shop-it-77256",
+    "sourceUrl": "https://www.lego.com/it-it/product/time-machine-from-back-to-the-future-77256",
+    "itemPriceCents": 2799,
+    "displayedBuyerFeeCents": 0,
+    "currency": "EUR",
+    "itemLocation": "Italia",
+    "condition": "nuovo",
+    "kind": "asking",
+    "observedAt": "2026-12-01",
+    "merchantName": "LEGO Shop"
+  },
+  {
+    "setNumber": "77260",
+    "itemId": "lego-shop-it-77260",
+    "sourceUrl": "https://www.lego.com/it-it/product/the-fast-and-the-furious-toyota-supra-mk4-77260",
+    "itemPriceCents": 2799,
+    "displayedBuyerFeeCents": 0,
+    "currency": "EUR",
+    "itemLocation": "Italia",
+    "condition": "nuovo",
+    "kind": "asking",
+    "observedAt": "2026-12-01",
+    "merchantName": "LEGO Shop"
   }
 ]

@@ -17,6 +17,7 @@ export function LegoMarketPrices({ setNumber, asOf, market, locale }: {
   const countryNames = new Intl.DisplayNames(locale, { type: "region" })
   const sales = getLegoObservedSales(setNumber, asOf)
   const asks = market.automated ? [] : getLegoAskingPrices(setNumber, asOf)
+  const merchant = asks.length === 1 ? asks[0].merchantName : undefined
   const pickupOnly = asks.length > 0 && asks.every(row => row.pickupOnly)
   const shipping = asks.length === 1 ? asks[0].shippingPriceCents : null
   const saleCount = sales.length === 1 ? copy("1 vendita conclusa", "1 completed sale") : `${sales.length} ${copy("vendite concluse", "completed sales")}`
@@ -40,7 +41,7 @@ export function LegoMarketPrices({ setNumber, asOf, market, locale }: {
               <p className="text-sm font-medium">{copy("Prezzi negli annunci", "Asking prices")}</p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {market.observedAt
-                  ? `${localizedLegoCondition(market.condition, locale)} · ${countryNames.of("IT")} · ${dateFormat.format(new Date(market.observedAt))}`
+                  ? `${merchant ?? localizedLegoCondition(market.condition, locale)} · ${countryNames.of("IT")} · ${dateFormat.format(new Date(market.observedAt))}`
                   : copy("Non abbiamo un prezzo richiesto", "No asking price recorded")}
               </p>
               {shipping != null && (

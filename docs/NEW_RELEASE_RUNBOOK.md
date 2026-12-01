@@ -53,6 +53,8 @@ Iscrivere una Release in coda NON significa averla scansionata. Cercare ed esegu
 
 Applicare matching, deduplica listing/venditore/merchant, Price Guard e pipeline correnti. Un candidato `needs_review` non è un'offerta accettata. Per Item condivisi verificare edizione/JAN/packaging: non assegnare automaticamente alla prima Release.
 
+Per **LEGO Speed Champions**, raccogliere un primo campione prima della pubblicazione e salvarlo nel flusso di osservazioni revisionate (`lib/lego/price-observations.json`). Una pagina del negozio ufficiale con il codice esatto, il prezzo corrente e il set disponibile può fornire un prezzo iniziale, con fonte e data. Le vendite con prezzo e data verificabili seguono `lib/lego/sale-observations.json`. Dopo il deploy, iscrivere il set alla coda LEGO per il refresh ordinario.
+
 Ricercare anche RCJaz per Item esatto e documentare endpoint utili, ma distinguere ricerca da eseguibilità. Fonti `planned`/`manual`, endpoint non verificati, 403/challenge o API non autorizzate restano bloccati/limitati; non abilitarli come `ready`, aggirare i blocchi o dichiararli operativi. Amazon e nuove fonti richiedono prima un accesso supportato verificato. Nessun servizio a pagamento.
 
 ## 6. Ricalcolo canonico, valori e trend
