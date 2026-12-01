@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Camera, Loader2, X } from "lucide-react"
 import { toast } from "sonner"
+import { COLLECTION_LIMIT_ERROR, collectionLimitMessage } from "@/lib/collection-limit"
 import type { Condition, Currency, Product, ProductRelease, WishlistPriority } from "@/lib/types"
 import { useStore } from "@/lib/store"
 import { useI18n } from "@/lib/i18n"
@@ -384,7 +385,7 @@ export function AddToCollectionDialog({
       })
       setOpen(false)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : it ? "Impossibile aggiungere questo modello" : "Couldn't add this item")
+      toast.error(error instanceof Error && error.message === COLLECTION_LIMIT_ERROR ? collectionLimitMessage(it) : error instanceof Error ? error.message : it ? "Impossibile aggiungere questo modello" : "Couldn't add this item")
     } finally {
       setPending(false)
     }
@@ -695,7 +696,7 @@ export function AddToWishlistDialog({
       toast.success(it ? "Aggiunto ai desideri" : "Added to wishlist", { description: product.name })
       setOpen(false)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : it ? "Impossibile aggiungere questo modello" : "Couldn't add this item")
+      toast.error(error instanceof Error && error.message === COLLECTION_LIMIT_ERROR ? collectionLimitMessage(it) : error instanceof Error ? error.message : it ? "Impossibile aggiungere questo modello" : "Couldn't add this item")
     } finally {
       setPending(false)
     }

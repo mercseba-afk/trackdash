@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
+import { COLLECTION_LIMIT_ERROR, collectionLimitMessage } from "@/lib/collection-limit"
 
 const STARTER_PICKS = (() => {
   const preferred = PRODUCTS.filter((p) => p.series === "Fully Cowled" || p.series === "Let's & Go")
@@ -128,7 +129,7 @@ export function OnboardingScreen({ nextPath, pushPublicKey }: { nextPath?: strin
       router.push(destination)
       router.refresh()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : it ? "Impossibile completare la configurazione" : "Couldn't complete setup")
+      toast.error(error instanceof Error && error.message === COLLECTION_LIMIT_ERROR ? collectionLimitMessage(it) : error instanceof Error ? error.message : it ? "Impossibile completare la configurazione" : "Couldn't complete setup")
       setFinishing(false)
     }
   }

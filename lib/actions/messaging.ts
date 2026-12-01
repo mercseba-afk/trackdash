@@ -2,6 +2,7 @@
 
 import { sql } from "drizzle-orm"
 import { getCurrentUser } from "@/lib/auth/current-user"
+import { handleCollectionLimit } from "@/lib/db/collection-limit-error"
 import { withUserContext } from "@/lib/db/rls"
 import {
   blockCollector,
@@ -294,11 +295,12 @@ export async function respondMarketplaceSaleAction(saleId: string, decision: "co
   const user = await getCurrentUser()
   if (!user) throw new Error("Not authenticated")
 
-  const sale = await withUserContext(user.id, async (tx) => {
+  const sale = await handleCollectionLimit(withUserContext(user.id, async (tx) => {
     const id = await respondMarketplaceSale(saleId, decision, tx)
     if (!id) throw new Error("Couldn't update sale")
     return getSaleById(id, tx)
-  })
+  }))
+  if (sale && "error" in sale) return sale
   if (!sale) throw new Error("Sale not found")
 
   if (decision === "confirmed" && sale.itemPriceEUR != null) {

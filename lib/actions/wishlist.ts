@@ -1,6 +1,7 @@
 "use server"
 
 import { getCurrentUser } from "@/lib/auth/current-user"
+import { handleCollectionLimit } from "@/lib/db/collection-limit-error"
 import { withUserContext } from "@/lib/db/rls"
 import { createCollectionItem } from "@/lib/db/queries/collection"
 import {
@@ -99,7 +100,7 @@ export async function moveWishlistItemToCollectionAction(wishlistId: string, inp
   const acquisitionDate = input.acquisitionDate ? input.acquisitionDate.slice(0, 10) : null
   const basis = await resolveHistoricalEurBasis(input.acquisitionPrice, input.acquisitionCurrency, acquisitionDate)
 
-  return withUserContext(user.id, async (tx) => {
+  return handleCollectionLimit(withUserContext(user.id, async (tx) => {
     const wishlist = await getWishlistForUser(user.id, tx)
     const target = wishlist.find((w) => w.id === wishlistId)
     if (!target) throw new Error("Wishlist item not found")
@@ -125,5 +126,5 @@ export async function moveWishlistItemToCollectionAction(wishlistId: string, inp
     )
     await removeWishlistItem(user.id, wishlistId, tx)
     return mapCollectionRow({ ...row, photos: [] })
-  })
+  }))
 }

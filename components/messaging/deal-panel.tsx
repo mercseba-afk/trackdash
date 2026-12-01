@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
+import { COLLECTION_LIMIT_ERROR, collectionLimitMessage } from "@/lib/collection-limit"
 
 type DealState = Awaited<ReturnType<typeof getConversationDealAction>>
 type Currency = "EUR" | "USD" | "JPY" | "GBP"
@@ -138,7 +139,13 @@ export function DealPanel({
     if (busy) return
     setBusy(true)
     try {
-      await action()
+      const result = await action()
+      if (result && typeof result === "object" && "error" in result && result.error === COLLECTION_LIMIT_ERROR) {
+        toast.error(it
+          ? `${collectionLimitMessage(it)} Libera un posto per confermare l’acquisto.`
+          : `${collectionLimitMessage(it)} Free up a slot to confirm the purchase.`)
+        return
+      }
       await afterActivity()
       toast.success(success)
     } catch (error) {

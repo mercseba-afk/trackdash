@@ -301,7 +301,8 @@ export function StoreProvider({ children, readOnlyPreview = false }: { children:
     }
 
     const addToCollection: Store["addToCollection"] = async (input) => {
-      await addCollectionItemAction(input)
+      const result = await addCollectionItemAction(input)
+      if ("error" in result) throw new Error(result.error)
       await refetchCollectionAndWishlist()
     }
 
@@ -331,7 +332,7 @@ export function StoreProvider({ children, readOnlyPreview = false }: { children:
     }
 
     const moveWishlistToCollection: Store["moveWishlistToCollection"] = async (wishlistId, input) => {
-      await moveWishlistItemToCollectionAction(wishlistId, {
+      const result = await moveWishlistItemToCollectionAction(wishlistId, {
         releaseId: input.releaseId,
         condition: input.condition,
         acquisitionDate: input.acquisitionDate,
@@ -340,6 +341,7 @@ export function StoreProvider({ children, readOnlyPreview = false }: { children:
         releaseYearOverride: input.releaseYearOverride,
         notes: input.notes,
       })
+      if ("error" in result) throw new Error(result.error)
       await refetchCollectionAndWishlist()
     }
 

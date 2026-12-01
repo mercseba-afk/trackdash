@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { releasePublicPath } from "@/lib/seo/catalog-paths"
-import { Boxes, Coins, Eye, Globe2, Handshake, Layers, LockKeyhole, Pencil, Plus, Search, Sparkles, Tag, Trash2, TrendingUp } from "lucide-react"
+import { Boxes, Coins, Eye, Globe2, Handshake, Layers, LockKeyhole, Pencil, Plus, Search, Tag, Trash2, TrendingUp } from "lucide-react"
 import { useStore } from "@/lib/store"
 import { useI18n } from "@/lib/i18n"
 import { useMarketSignals } from "@/lib/market/context"
@@ -31,7 +31,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
-const FREE_COLLECTION_LIMIT = 50
+import { CollectionOverview } from "@/components/collection-overview"
 
 type SortKey = "recent" | "value-desc" | "value-asc" | "name"
 type ConditionFilter = "all" | Condition
@@ -135,7 +135,20 @@ export function CollectionScreen({ catalogProducts }: { catalogProducts: Product
 
   return (
     <div className="flex flex-col gap-6">
-      <CollectionOverview summary={summary} it={it} />
+      <CollectionOverview
+        count={new Set(collection.map((item) => item.releaseId)).size}
+        unit={it ? "release" : "releases"}
+        description={it ? "La tua collezione Mini 4WD è privata e puoi condividere singole copie quando vuoi." : "Your Mini 4WD collection is private. You can share individual copies whenever you like."}
+        it={it}
+      >
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.13em] text-muted-foreground">{it ? "La tua collezione, oggi" : "Your collection, today"}</p>
+        <p className="mt-1 text-4xl font-semibold tracking-[-0.06em] text-brand sm:text-5xl">{summary.marketReferenceCount > 0 ? <>≈ {formatMoney(summary.marketReferenceValue)}</> : (it ? "Da valutare" : "Awaiting valuation")}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{it ? "Valore basato sui prezzi negli annunci." : "Value based on listing prices."}</p>
+        <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+          {summary.marketReferenceCount}/{summary.count} {it ? "copie valutate" : "copies valued"}
+          {summary.marketReferenceCount < summary.count ? (it ? " · totale parziale" : " · partial total") : ""}.
+        </p>
+      </CollectionOverview>
 
       {collection.length === 0 ? (
         <Empty className="rounded-2xl border border-dashed border-border bg-card py-16">
@@ -269,49 +282,6 @@ export function CollectionScreen({ catalogProducts }: { catalogProducts: Product
         } catch (error) { toast.error(error instanceof Error ? error.message : it ? "Impossibile salvare le modifiche" : "Couldn't save changes") }
       }} />
     </div>
-  )
-}
-
-function CollectionOverview({ summary, it }: { summary: ReturnType<typeof portfolioSummary>; it: boolean }) {
-  const progress = Math.min(100, (summary.count / FREE_COLLECTION_LIMIT) * 100)
-  return (
-    <section className="relative overflow-hidden rounded-[28px] border border-border/70 bg-card p-5 shadow-[0_12px_38px_rgba(15,23,42,0.05)] sm:p-7">
-      <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border border-brand/10" />
-      <div className="pointer-events-none absolute -right-10 -top-12 size-52 rounded-full border border-brand/10" />
-      <div className="pointer-events-none absolute right-24 top-6 h-px w-28 -rotate-[24deg] bg-destructive/30" />
-      <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,.7fr)] lg:items-stretch">
-        <div className="flex min-w-0 flex-col justify-between">
-          <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">{it ? "La mia collezione" : "My collection"}</p>
-            <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-2">
-              <h1 className="text-4xl font-semibold tracking-[-0.055em] text-foreground sm:text-5xl">{summary.count}<span className="ml-2 text-lg font-medium tracking-tight text-muted-foreground sm:text-xl">/ {FREE_COLLECTION_LIMIT} {it ? "release" : "releases"}</span></h1>
-            </div>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{it ? "La tua libreria personale Mini 4WD. La collezione resta privata per impostazione predefinita e puoi condividere singole copie solo quando vuoi." : "Your personal Mini 4WD library. Your collection stays private by default, and you can share individual copies only when you choose."}</p>
-          </div>
-
-          <div className="mt-7">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.13em] text-muted-foreground">{it ? "La tua collezione, oggi" : "Your collection, today"}</p>
-<p className="mt-1 text-4xl font-semibold tracking-[-0.06em] text-brand sm:text-5xl">{summary.marketReferenceCount > 0 ? <>≈ {formatMoney(summary.marketReferenceValue)}</> : (it ? "Da valutare" : "Awaiting valuation")}</p>
-<p className="mt-2 text-sm text-muted-foreground">{it ? "Valore basato sui prezzi negli annunci." : "Value based on listing prices."}</p>
-<p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-  {summary.marketReferenceCount}/{summary.count} {it ? "copie valutate" : "copies valued"}
-  {summary.marketReferenceCount < summary.count ? (it ? " · totale parziale" : " · partial total") : ""}.
-
-</p>
-<div className="mt-5 h-1.5 max-w-xl overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${progress}%` }} /></div>
-            <p className="mt-2 text-[11px] text-muted-foreground">{it ? `${Math.max(0, FREE_COLLECTION_LIMIT - summary.count)} posti disponibili nel piano Free` : `${Math.max(0, FREE_COLLECTION_LIMIT - summary.count)} spots available on Free`}</p>
-          </div>
-        </div>
-
-        <div className="relative overflow-hidden rounded-2xl bg-[#0b3275] p-5 text-white sm:p-6">
-          <Sparkles className="size-5 text-white/70" />
-          <p className="mt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] text-white/65">TrackDash Pro</p>
-          <h2 className="mt-2 max-w-xs text-xl font-semibold leading-tight tracking-tight">{it ? "Scopri come cambia il valore della tua collezione nel tempo." : "See how your collection value changes over time."}</h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/65">{it ? "Lo storico e gli strumenti di monitoraggio avanzati arriveranno con TrackDash Pro. La stima aggiornata delle copie sigillate resta disponibile nel piano Free." : "History and advanced monitoring tools will come with TrackDash Pro. The current estimate for sealed copies remains available on Free."}</p>
-          <Badge className="mt-5 rounded-full border-white/15 bg-white/10 text-white hover:bg-white/10">{it ? "In arrivo" : "Coming later"}</Badge>
-        </div>
-      </div>
-    </section>
   )
 }
 

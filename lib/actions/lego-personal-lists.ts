@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { sql } from "drizzle-orm"
 import { getCurrentUser } from "@/lib/auth/current-user"
+import { handleCollectionLimit } from "@/lib/db/collection-limit-error"
 import { withUserContext } from "@/lib/db/rls"
 import { speedChampionsPath, speedChampionsSets } from "@/lib/lego/catalog"
 import { legoConditions, type LegoListKind } from "@/lib/lego/personal-list-types"
@@ -18,7 +19,7 @@ export async function updateLegoListAction(kind: LegoListKind, setNumber: string
   const quantity = kind === "collection" ? Number(form.get("quantity")) : 1
   const condition = kind === "collection" ? form.get("condition") : null
 
-  await withUserContext(user.id, async (tx) => {
+  const result = await handleCollectionLimit(withUserContext(user.id, async (tx) => {
     if (operation === "remove") {
       await tx.execute(sql`
         delete from public.lego_personal_list_items
@@ -38,7 +39,8 @@ export async function updateLegoListAction(kind: LegoListKind, setNumber: string
       on conflict (user_id, list_kind, set_number) do update
       set quantity = excluded.quantity, condition = excluded.condition
     `)
-  })
+  }))
+  if (result) return result
 
   revalidatePath(`/speed-champions/${kind}`)
   revalidatePath(speedChampionsPath(setNumber))

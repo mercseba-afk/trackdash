@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react"
 import { Boxes, Check, Heart, LoaderCircle, Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
+import { collectionLimitMessage } from "@/lib/collection-limit"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { updateLegoListAction } from "@/lib/actions/lego-personal-lists"
@@ -29,7 +30,11 @@ export function LegoListAction({ kind, setNumber, item, compact = false, locale 
     form.set("operation", operation)
     startTransition(async () => {
       try {
-        await updateLegoListAction(kind, setNumber, form)
+        const result = await updateLegoListAction(kind, setNumber, form)
+        if (result) {
+          toast.error(collectionLimitMessage(locale === "it"))
+          return
+        }
         setOpen(false)
         if (operation === "remove") {
           toast.success(isCollection ? copy("Set rimosso dalla collezione", "Set removed from collection") : copy("Set rimosso dalla wishlist", "Set removed from wishlist"))
@@ -63,7 +68,8 @@ export function LegoListAction({ kind, setNumber, item, compact = false, locale 
     <Dialog open={open} onOpenChange={(next) => { if (!pending) setOpen(next) }}>
       <DialogTrigger render={
         <Button
-          size={compact ? "icon-lg" : "lg"}
+          size={compact ? "icon" : "lg"}
+          className={compact ? "size-8 rounded-lg bg-muted/70 text-foreground hover:bg-muted" : undefined}
           variant={compact ? "ghost" : item ? "outline" : "default"}
           disabled={pending}
           aria-label={compact ? `${title} #${setNumber}` : undefined}

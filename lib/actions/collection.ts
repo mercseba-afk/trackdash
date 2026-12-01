@@ -1,6 +1,7 @@
 "use server"
 
 import { getCurrentUser } from "@/lib/auth/current-user"
+import { handleCollectionLimit } from "@/lib/db/collection-limit-error"
 import { withUserContext } from "@/lib/db/rls"
 import {
   createCollectionItem,
@@ -90,7 +91,7 @@ export async function addCollectionItemAction(input: AddCollectionActionInput) {
   const acquisitionDate = normalizeAcquisitionDate(input.acquisitionDate)
   const fxColumns = await acquisitionFxColumns(input.acquisitionPrice, input.acquisitionCurrency, acquisitionDate)
 
-  const row = await withUserContext(user.id, async (tx) => {
+  const row = await handleCollectionLimit(withUserContext(user.id, async (tx) => {
     const created = await createCollectionItem(
       user.id,
       {
@@ -128,7 +129,8 @@ export async function addCollectionItemAction(input: AddCollectionActionInput) {
     }
 
     return created
-  })
+  }))
+  if ("error" in row) return row
 
   return mapCollectionRow({ ...row, photos: [] })
 }

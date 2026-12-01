@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { toast } from "sonner"
+import { COLLECTION_LIMIT_ERROR, collectionLimitMessage } from "@/lib/collection-limit"
 
 const PRIORITY_META: Record<WishlistPriority, { className: string }> = {
   High: { className: "bg-brand text-brand-foreground" },
@@ -65,7 +66,7 @@ export function WishlistScreen({ catalogProducts }: { catalogProducts: Product[]
           if (!canonicalRelease) throw new Error(it ? "Nessuna Release canonica disponibile" : "No canonical Release available")
           await moveWishlistToCollection(entry.item.id, { releaseId: canonicalRelease.id, condition: "New / Opened", acquisitionDate: new Date().toISOString(), acquisitionPrice: 0, acquisitionCurrency: "EUR" })
           toast.success(it ? "Spostato nella collezione" : "Moved to collection", { description: it ? "Inserisci nel dettaglio il prezzo realmente pagato." : "Enter the actual amount paid in the copy details." })
-        } catch (error) { toast.error(error instanceof Error ? error.message : it ? "Impossibile spostarlo nella collezione" : "Couldn't move this item to your collection") } }} />)}
+        } catch (error) { toast.error(error instanceof Error && error.message === COLLECTION_LIMIT_ERROR ? collectionLimitMessage(it) : error instanceof Error ? error.message : it ? "Impossibile spostarlo nella collezione" : "Couldn't move this item to your collection") } }} />)}
       </div>
     </div>
   )
