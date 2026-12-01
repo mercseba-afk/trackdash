@@ -71,6 +71,9 @@ Se il mercato resta vuoto, eseguire l'**Empty Market Challenge**: secondo passag
 
 ## 7. Refresh automatico e controllo salute
 
+- Applicare questo controllo a tutte le Release pubbliche Mini 4WD e LEGO Speed Champions prima di chiudere un rilascio. Per LEGO, confrontare i codici del catalogo con `lego_asking_queue` dopo il deploy. Per Mini 4WD, verificare almeno una fonte automatica abilitata per ogni edizione identificabile. Per le edizioni prive di codice o con codice condiviso e JAN assente o duplicato, registrare il blocco e cercare un identificatore univoco o una pagina esatta su una fonte supportata prima di abilitare la scansione.
+- Cercare una pagina prodotto Amazon.it per ogni Release pubblica. Se il codice set o Item e l’edizione corrispondono, aggiungere l’ASIN alla mappa `lib/data/amazon-italy-products.ts` e verificare sul dettaglio pubblico il link con il tag `trackdash-21`. In assenza di una corrispondenza italiana verificabile, registrare l’esito e lasciare assente il pulsante. La presenza del link affiliato non abilita l’import prezzi Amazon.
+
 - Verificare realmente enrollment e readiness di fonte/endpoint/Release, coda abilitata quando sicura, ultimo tentativo, ultimo successo, errori e prossimo controllo. Un record di compatibilità non eseguibile non conta come copertura.
 - Mantenere la pipeline già esistente: nuove evidenze → recompute → proiezione condivisa → superfici pubbliche/utente. Health Watch controlla salute e copertura; acquisizione e ricalcolo avvengono nei worker. La presenza del monitor non dimostra che una Release sia stata processata.
 - Snapshot operativo del ripristino, da riconfermare al prossimo intervento: unico clock GitHub orario, batch massimo 2 retail + 1 eBay Active + 4 recompute, scheduler Vercel duplicato disabilitato. Non aggiungere un cron per famiglia né attivare due sistemi in parallelo.
