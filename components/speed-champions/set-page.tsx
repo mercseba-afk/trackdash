@@ -11,7 +11,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react"
 import { LegoMarketPrices } from "@/components/speed-champions/market-prices"
 import { LegoListControls } from "@/components/speed-champions/personal-lists"
 import { SetGallery } from "@/components/speed-champions/gallery"
-import { speedChampionsSets, speedChampionsCatalogPath, speedChampionsSetName } from "@/lib/lego/catalog"
+import { speedChampionsSets, speedChampionsCatalogPath, speedChampionsPath, speedChampionsSetDescription, speedChampionsSetName } from "@/lib/lego/catalog"
 import { LegoStatusBadge } from "@/components/speed-champions/status-badge"
 import { loadLegoMarketSummaries } from "@/lib/server/lego-market"
 import { canBrowseSpeedChampions } from "@/lib/server/speed-champions-messaging-access"
@@ -22,6 +22,10 @@ export async function SpeedChampionsSetPage({ setNumber, locale }: { setNumber: 
   if (!speedChampionsCatalogIsVisible() && !(await canBrowseSpeedChampions())) notFound()
   const set = speedChampionsSets.find((entry) => entry.setNumber === setNumber)
   if (!set) notFound()
+  const description = speedChampionsSetDescription(setNumber, locale)
+  const relatedSets = set.series === "Fast & Furious"
+    ? speedChampionsSets.filter((entry) => entry.series === set.series && entry.setNumber !== setNumber)
+    : []
   const amazonUrl = amazonItalyUrlForRelease(set.releaseId)
   const pilotShare = !isRacingStudioPreview() && setNumber === "75890" ? await getLegoPilotShare(set.releaseId) : null
   const asOf = new Date().toISOString()
@@ -30,7 +34,7 @@ export async function SpeedChampionsSetPage({ setNumber, locale }: { setNumber: 
     [copy("Codice set", "Set number"), set.setNumber],
     [copy("Anno di uscita", "Release year"), set.year],
     [copy("Pezzi", "Pieces"), set.pieces],
-    [copy("Marchio auto", "Car brand"), set.carBrand],
+    [set.setNumber === "77255" ? copy("Licenza", "Licence") : copy("Marchio auto", "Car brand"), set.carBrand],
     [copy("Auto nella confezione", "Cars in the box"), set.carCount],
     [copy("Serie", "Series"), set.series],
   ]
@@ -50,6 +54,7 @@ export async function SpeedChampionsSetPage({ setNumber, locale }: { setNumber: 
             LEGO Speed Champions · {set.setNumber}
           </p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{speedChampionsSetName(set, locale)}</h1>
+          {description && <p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>}
           <div className="mt-4"><LegoStatusBadge status={set.status} locale={locale} />
             <p className="mt-3 text-sm leading-6 text-slate-600">{localizedLegoStatusDescriptions(locale)[set.status]}</p>
           </div>
@@ -76,6 +81,20 @@ export async function SpeedChampionsSetPage({ setNumber, locale }: { setNumber: 
           )}
         </div>
       </div>
+      {relatedSets.length > 0 && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="font-semibold">{copy("Altri set Fast & Furious", "More Fast & Furious sets")}</h2>
+          <ul className="mt-3 space-y-2 text-sm font-medium text-blue-700">
+            {relatedSets.map((entry) => (
+              <li key={entry.setNumber}>
+                <Link href={speedChampionsPath(entry.setNumber, locale)} className="hover:underline">
+                  {speedChampionsSetName(entry, locale)} · {entry.setNumber}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="rounded-2xl border border-slate-200 bg-white p-6">
         <h2 className="font-semibold">{copy("Fonti e verifica", "Sources and verification")}</h2>
         <p className="mt-2 text-sm leading-6 text-slate-500">
