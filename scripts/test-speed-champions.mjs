@@ -16,7 +16,7 @@ try {
     speedChampionsPath,
     setImagePath,
   } = await import(pathToFileURL(outfile))
-  assert.equal(sets.length, 19)
+  assert.equal(sets.length, 22)
   for (const field of ["setNumber", "productId", "releaseId"])
     assert.equal(new Set(sets.map((s) => s[field])).size, sets.length)
   for (const set of sets) {
@@ -47,7 +47,7 @@ try {
   assert.equal(filter(sets, { format: "2" }).length, 4, "Two-car packs are one collectible set")
   assert.ok(filter(sets, { status: "retired", year: "2020" }).every((s) => s.status === "retired" && s.year === 2020))
   assert.equal(filter(sets, { sort: "oldest" })[0].year, 2019)
-  assert.equal(filter(sets, {})[0].year, 2025)
+  assert.equal(filter(sets, {})[0].year, 2026)
   assert.equal(speedChampionsPath("76934"), "/speed-champions/catalog/76934")
 
   assert.equal(speedChampionsPath("76934", "en"), "/en/speed-champions/catalog/76934")

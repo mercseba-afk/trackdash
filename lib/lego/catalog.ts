@@ -54,10 +54,31 @@ const englishSetNames: Partial<Record<string, string>> = {
   "77242": "Ferrari SF-24 F1® Race Car",
   "77247": "KICK Sauber F1® Team C44 Race Car",
   "77239": "Porsche 911 GT3 RS Super Car",
+  "77255": "Lightning McQueen",
+  "77256": "DeLorean Time Machine from Back to the Future",
 }
 
 export function speedChampionsSetName(set: SpeedChampionsSet, locale: PublicLocale) {
   return locale === "en" ? englishSetNames[set.setNumber] ?? set.name : set.name
+}
+
+const setDescriptions: Partial<Record<string, Record<PublicLocale, string>>> = {
+  "77255": {
+    it: "Saetta McQueen porta la livrea rossa Rust-eze e il numero 95 di Cars nella serie Speed Champions. LEGO ha realizzato il set per il ventesimo anniversario del film Disney Pixar.",
+    en: "Lightning McQueen brings the red Rust-eze livery and number 95 from Cars to Speed Champions. LEGO made the set for the twentieth anniversary of the Disney Pixar film.",
+  },
+  "77256": {
+    it: "La DeLorean si può montare come nei primi due film di Ritorno al futuro, con il parafulmine del primo o il Mr. Fusion e le ruote in posizione di volo del secondo. La confezione include Marty McFly e Doc Brown.",
+    en: "Build the DeLorean as it appears in either of the first two Back to the Future films, with the lightning rod from the first or Mr. Fusion and the wheels in flight position from the second. Marty McFly and Doc Brown are included.",
+  },
+  "77260": {
+    it: "La Toyota Supra MK4 arancione del primo Fast & Furious riprende la grafica Nuclear Gladiator, l’alettone posteriore e i cerchi cromati. Nella scatola c’è anche la minifigure di Brian O’Conner.",
+    en: "The orange Toyota Supra MK4 from the first Fast & Furious film features the Nuclear Gladiator graphics, a rear wing and chrome wheels. The box also includes a Brian O’Conner minifigure.",
+  },
+}
+
+export function speedChampionsSetDescription(setNumber: string, locale: PublicLocale) {
+  return setDescriptions[setNumber]?.[locale]
 }
 
 export const speedChampionsCatalogPath = "/speed-champions/catalog"
