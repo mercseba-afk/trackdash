@@ -46,6 +46,9 @@ export const amazonItalyAsinByRelease: Partial<Record<string, string>> = {
   "7bdad1f8-1c36-5ffe-bdca-7d35d0e990af": "B0FPXK52K8", // LEGO 77254
   "28e15c95-da0b-5b74-abe8-ae49c53cd4bf": "B0FPXGKBCS", // LEGO 77262
   "750c841e-2698-512e-9a79-e1b783b2f33b": "B0GGSVM789", // LEGO 77263
+  "700d8227-696d-52ea-b5a1-43188979bd95": "B0FPVT4VG6", // LEGO 77253
+  "8ec0b7cc-9975-56a8-89e0-f0f6354fcc06": "B0FPXDQM2S", // LEGO 77257
+  "dcbdccf1-a823-5d8e-bfed-572f09f8b428": "B0DHS9Y433", // LEGO 77244
 }
 
 // Public tracking identifier supplied by the TrackDash account owner.
