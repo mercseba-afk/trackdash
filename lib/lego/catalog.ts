@@ -56,6 +56,7 @@ const englishSetNames: Partial<Record<string, string>> = {
   "77239": "Porsche 911 GT3 RS Super Car",
   "77255": "Lightning McQueen",
   "77256": "DeLorean Time Machine from Back to the Future",
+  "77262": "Ken Block’s ’65 Ford Mustang Hoonicorn V1",
 }
 
 export function speedChampionsSetName(set: SpeedChampionsSet, locale: PublicLocale) {
@@ -63,6 +64,10 @@ export function speedChampionsSetName(set: SpeedChampionsSet, locale: PublicLoca
 }
 
 const setDescriptions: Partial<Record<string, Record<PublicLocale, string>>> = {
+  "77254": {
+    it: "La Ferrari SF90 XX Stradale riprende la carrozzeria bassa, la grande ala posteriore e i dettagli della supercar di Maranello. Il set include un pilota con tuta Ferrari e casco.",
+    en: "The Ferrari SF90 XX Stradale captures the low bodywork, large rear wing and details of the Maranello supercar. The set includes a driver in a Ferrari racing suit and helmet.",
+  },
   "77255": {
     it: "Saetta McQueen porta la livrea rossa Rust-eze e il numero 95 di Cars nella serie Speed Champions. LEGO ha realizzato il set per il ventesimo anniversario del film Disney Pixar.",
     en: "Lightning McQueen brings the red Rust-eze livery and number 95 from Cars to Speed Champions. LEGO made the set for the twentieth anniversary of the Disney Pixar film.",
@@ -74,6 +79,14 @@ const setDescriptions: Partial<Record<string, Record<PublicLocale, string>>> = {
   "77260": {
     it: "La Toyota Supra MK4 arancione del primo Fast & Furious riprende la grafica Nuclear Gladiator, l’alettone posteriore e i cerchi cromati. Nella scatola c’è anche la minifigure di Brian O’Conner.",
     en: "The orange Toyota Supra MK4 from the first Fast & Furious film features the Nuclear Gladiator graphics, a rear wing and chrome wheels. The box also includes a Brian O’Conner minifigure.",
+  },
+  "77262": {
+    it: "La Mustang del 1965 di Ken Block in versione Hoonicorn V1, con livrea nera, cerchi dorati e i dettagli dell’auto da drifting. La confezione include la minifigure di Ken Block.",
+    en: "Ken Block’s 1965 Mustang in its Hoonicorn V1 form, with black livery, gold wheels and the details of the drift car. A Ken Block minifigure comes with the set.",
+  },
+  "77263": {
+    it: "La BMW M3 E30 rende omaggio alla prima M3 per il suo quarantesimo anniversario. La configurazione da corsa si riconosce dalla livrea BMW M, dai fari gialli e dai cerchi dorati.",
+    en: "The BMW M3 E30 pays tribute to the original M3 on its 40th anniversary. The race build features BMW M livery, yellow headlights and gold wheels.",
   },
 }
 

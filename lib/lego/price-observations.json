@@ -442,5 +442,44 @@
     "kind": "asking",
     "observedAt": "2026-12-01",
     "merchantName": "LEGO Shop"
+  },
+  {
+    "setNumber": "77254",
+    "itemId": "lego-shop-it-77254",
+    "sourceUrl": "https://www.lego.com/it-it/product/ferrari-sf90-xx-stradale-sports-car-77254",
+    "itemPriceCents": 2799,
+    "displayedBuyerFeeCents": 0,
+    "currency": "EUR",
+    "itemLocation": "Italia",
+    "condition": "nuovo",
+    "kind": "asking",
+    "observedAt": "2026-12-01",
+    "merchantName": "LEGO Shop"
+  },
+  {
+    "setNumber": "77262",
+    "itemId": "lego-shop-it-77262",
+    "sourceUrl": "https://www.lego.com/it-it/product/ken-blocks-65-ford-mustang-hoonicorn-v1-77262",
+    "itemPriceCents": 2799,
+    "displayedBuyerFeeCents": 0,
+    "currency": "EUR",
+    "itemLocation": "Italia",
+    "condition": "nuovo",
+    "kind": "asking",
+    "observedAt": "2026-12-01",
+    "merchantName": "LEGO Shop"
+  },
+  {
+    "setNumber": "77263",
+    "itemId": "lego-shop-it-77263",
+    "sourceUrl": "https://www.lego.com/it-it/product/bmw-m3-e30-77263",
+    "itemPriceCents": 2799,
+    "displayedBuyerFeeCents": 0,
+    "currency": "EUR",
+    "itemLocation": "Italia",
+    "condition": "nuovo",
+    "kind": "asking",
+    "observedAt": "2026-12-01",
+    "merchantName": "LEGO Shop"
   }
 ]

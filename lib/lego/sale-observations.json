@@ -94,5 +94,17 @@
     "observedAt": "2026-11-26",
     "sellerCountry": "IT",
     "note": "Vendita conclusa. Condizione nuovo."
+  },
+  {
+    "setNumber": "77262",
+    "itemId": "117318526040",
+    "sourceUrl": "https://www.ebay.de/itm/117318526040",
+    "itemPriceCents": 1878,
+    "currency": "EUR",
+    "condition": "nuovo",
+    "soldAt": "2026-07-30",
+    "observedAt": "2026-12-01",
+    "sellerCountry": "DE",
+    "note": "Prezzo mostrato nella scheda della vendita, spedizione esclusa. Set dichiarato nuovo in confezione originale, con possibili segni sulla scatola. Registrata una sola osservazione."
   }
 ]

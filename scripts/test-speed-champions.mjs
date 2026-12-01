@@ -16,7 +16,7 @@ try {
     speedChampionsPath,
     setImagePath,
   } = await import(pathToFileURL(outfile))
-  assert.equal(sets.length, 22)
+  assert.equal(sets.length, 25)
   for (const field of ["setNumber", "productId", "releaseId"])
     assert.equal(new Set(sets.map((s) => s[field])).size, sets.length)
   for (const set of sets) {

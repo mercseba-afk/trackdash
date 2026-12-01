@@ -23,9 +23,10 @@ export async function SpeedChampionsSetPage({ setNumber, locale }: { setNumber: 
   const set = speedChampionsSets.find((entry) => entry.setNumber === setNumber)
   if (!set) notFound()
   const description = speedChampionsSetDescription(setNumber, locale)
-  const relatedSets = set.series === "Fast & Furious"
-    ? speedChampionsSets.filter((entry) => entry.series === set.series && entry.setNumber !== setNumber)
-    : []
+  const isFastAndFurious = set.series === "Fast & Furious"
+  const isFerrariSportsCar = set.carBrand === "Ferrari" && set.series === "Road & Race"
+  const relatedSets = speedChampionsSets.filter((entry) => entry.setNumber !== setNumber && entry.series === set.series
+    && (isFastAndFurious || (isFerrariSportsCar && entry.carBrand === set.carBrand)))
   const amazonUrl = amazonItalyUrlForRelease(set.releaseId)
   const pilotShare = !isRacingStudioPreview() && setNumber === "75890" ? await getLegoPilotShare(set.releaseId) : null
   const asOf = new Date().toISOString()
@@ -83,7 +84,9 @@ export async function SpeedChampionsSetPage({ setNumber, locale }: { setNumber: 
       </div>
       {relatedSets.length > 0 && (
         <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="font-semibold">{copy("Altri set Fast & Furious", "More Fast & Furious sets")}</h2>
+          <h2 className="font-semibold">{isFastAndFurious
+            ? copy("Altri set Fast & Furious", "More Fast & Furious sets")
+            : copy("Altri set Ferrari", "More Ferrari sets")}</h2>
           <ul className="mt-3 space-y-2 text-sm font-medium text-blue-700">
             {relatedSets.map((entry) => (
               <li key={entry.setNumber}>
