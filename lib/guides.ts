@@ -1,10 +1,67 @@
 export type GuideLocale = "it" | "en"
-type GuideText = { title: string; description: string; category: string; answer: string; sections: { title: string; paragraphs: string[] }[]; imageAlt: string }
+type GuideText = { title: string; metaTitle?: string; description: string; category: string; answer: string; sections: { title: string; paragraphs: string[] }[]; imageAlt: string }
 export type Guide = { slug: string; published: string; image: string; sourceLinks: { label: string; url: string }[]; relatedPath: string; relatedLabel: string; it: GuideText; en: GuideText }
 
 // Only reviewed, approved articles belong here. Dates describe editorial changes,
 // not page views or deployments. No scheduler or database reads are required.
 export const guides: Guide[] = [
+{
+  "slug": "rapporti-mini-4wd-35-4",
+  "published": "2026-12-01",
+  "image": "https://www.tamiya.com/japan_contents/img/usr/item/1/15349/15349_1.jpg",
+  "relatedPath": "/catalog",
+  "relatedLabel": "Mini 4WD",
+  "sourceLinks": [
+    {
+      "label": "Tamiya · Mini 4WD Setup Guide",
+      "url": "https://www.tamiya.com/english/mini4wd/setupguide/setupguide.htm"
+    },
+    {
+      "label": "Tamiya #15349 · 3.5:1",
+      "url": "https://www.tamiya.com/english/products/15349/index.html"
+    },
+    {
+      "label": "Tamiya #15355 · 4:1",
+      "url": "https://www.tamiya.com/english/products/15355/index.html"
+    }
+  ],
+  "it": {
+    "title": "Rapporti Mini 4WD: cosa cambia tra 3,5:1 e 4:1?",
+    "metaTitle": "Rapporti Mini 4WD: 3,5:1 o 4:1? | TrackDash",
+    "description": "Scopri cosa cambia tra 3,5:1 e 4:1 su una Mini 4WD, come controllare gli ingranaggi compatibili e come confrontare i due rapporti in pista.",
+    "category": "Ingranaggi e assetto",
+    "imageAlt": "Set di ingranaggi Tamiya #15349 con rapporto 3,5:1",
+    "answer": "A parità di giri del motore, il 3,5:1 fa girare più velocemente le ruote, mentre il 4:1 moltiplica maggiormente la coppia. Il numero indica quanti giri fa il motore per ogni giro delle ruote. A 14.000 giri/minuto del motore, la ruota gira a 4.000 giri/minuto con il 3,5:1 e a 3.500 con il 4:1. In pista contano anche il carico sul motore, le gomme e il tracciato.",
+    "sections": [
+      {
+        "title": "Come scegliere il rapporto",
+        "paragraphs": [
+          "1. Controlla il telaio e parti dal rapporto del kit. Il manuale ti aiuta a identificare gli ingranaggi di serie e a riconoscere la combinazione corretta.",
+          "2. Verifica il codice del set prima di comprarlo. Per esempio, Tamiya indica i set #15349 (3,5:1) e #15355 (4:1) per MA e MS. Per il #15349 specifica gomme di piccolo diametro.",
+          "3. Prova un cambio alla volta. Tieni uguali motore, gomme e condizioni delle batterie. Sullo stesso tracciato annota i tempi dei giri completati e quante volte la macchina esce. Un rapporto che fa guadagnare sul rettilineo può costarti tempo quando devi riprendere velocità o affrontare un salto."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "Mini 4WD gear ratios: what changes between 3.5:1 and 4:1?",
+    "metaTitle": "Mini 4WD gear ratios: 3.5:1 or 4:1? | TrackDash",
+    "description": "Learn what changes between 3.5:1 and 4:1 Mini 4WD gears, how to check compatibility, and how to compare both ratios on the track.",
+    "category": "Gears and setup",
+    "imageAlt": "Tamiya #15349 gear set with a 3.5:1 ratio",
+    "answer": "At the same motor speed, 3.5:1 spins the wheels faster, while 4:1 provides more torque multiplication. The ratio tells you how many times the motor turns for one wheel revolution. At 14,000 motor RPM, the wheels turn at 4,000 RPM with 3.5:1 or 3,500 RPM with 4:1. Actual track performance also depends on motor load, tires and course layout.",
+    "sections": [
+      {
+        "title": "How to choose a ratio",
+        "paragraphs": [
+          "1. Identify the chassis and start with the kit gearing. The kit instructions help you identify the stock ratio and matched gears.",
+          "2. Check the gear set number before buying. Tamiya lists #15349 (3.5:1) and #15355 (4:1) for the MA and MS chassis. It specifies small-diameter tires for #15349.",
+          "3. Change one thing at a time. Keep the motor, tires and battery condition comparable. Record lap times and how often the car leaves the track. Time gained on a straight can be lost when the car has to build speed again or clear a jump."
+        ]
+      }
+    ]
+  }
+},
 {
   "slug": "gomme-mini-4wd-standard-hard-super-hard",
   "published": "2026-11-24",

@@ -1,6 +1,6 @@
 import { RacingPageHero } from "@/components/racing-studio/page-hero"
 import { RacingSectionNav, selectedRacingCatalog } from "@/components/racing-studio/section-nav"
-import { speedChampionsCollectingGuide } from "@/lib/lego/collecting-guide"
+import { speedChampionsGuides } from "@/lib/lego/collecting-guide"
 import { isRacingStudioEnabled } from "@/lib/racing-studio"
 import type { Metadata } from "next"
 import { cookies } from "next/headers"
@@ -28,7 +28,7 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
   const studio = isRacingStudioEnabled()
   const selected = selectedRacingCatalog((await searchParams).catalog)
   const lego = studio && selected === "lego"
-  const guides = lego ? [speedChampionsCollectingGuide] : miniGuides
+  const guides = lego ? speedChampionsGuides : miniGuides
   const intro = lego
     ? (it ? "Riconosci il set dal codice, controlla scatola e contenuto e confronta gli annunci Speed Champions." : "Identify sets by number, check the box and contents, and compare Speed Champions listings.")
     : (it ? "Quale motore scegliere? Come riconoscere una ristampa? Risposte pratiche per la pista e per la tua collezione." : "Which motor should you choose? How do you identify a reissue? Practical answers for the track and your collection.")

@@ -1,5 +1,5 @@
 import { racingStudioIsLive } from "@/lib/racing-studio"
-import { speedChampionsCollectingGuide } from "@/lib/lego/collecting-guide"
+import { speedChampionsGuides } from "@/lib/lego/collecting-guide"
 import { isRacingStudioPreview } from "@/lib/racing-studio"
 import type { MetadataRoute } from "next"
 import { speedChampionsSitemap } from "@/lib/lego/seo"
@@ -27,7 +27,7 @@ function latestDate(dates: Array<string | undefined | null>) {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (isRacingStudioPreview()) return []
-  const guides = racingStudioIsLive ? [speedChampionsCollectingGuide, ...miniGuides] : miniGuides
+  const guides = racingStudioIsLive ? [...speedChampionsGuides, ...miniGuides] : miniGuides
   const [products, marketSignalRows] = await Promise.all([
     fetchCatalogProducts().catch((error) => {
       console.error("Failed to build catalog sitemap:", error)

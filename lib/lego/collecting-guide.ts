@@ -35,3 +35,81 @@ export const speedChampionsCollectingGuide: Guide = {
     ],
   },
 }
+
+export const speedChampionsF40Guide: Guide = {
+  "slug": "lego-speed-champions-ferrari-f40-75890-76934",
+  "published": "2026-12-01",
+  "image": "/speed-champions/images/75890-model.jpg",
+  "relatedPath": "/speed-champions/catalog",
+  "relatedLabel": "LEGO Speed Champions",
+  "sourceLinks": [
+    {
+      "label": "LEGO · Ferrari F40 Competizione #75890",
+      "url": "https://www.lego.com/it-it/product/ferrari-f40-competizione-75890"
+    },
+    {
+      "label": "LEGO · Ferrari F40 #76934",
+      "url": "https://www.lego.com/it-it/product/ferrari-f40-supercar-76934"
+    },
+    {
+      "label": "LEGO · PDF #75890",
+      "url": "https://www.lego.com/it-it/service/building-instructions/75890"
+    },
+    {
+      "label": "LEGO · PDF #76934",
+      "url": "https://www.lego.com/it-it/service/building-instructions/76934"
+    }
+  ],
+  "it": {
+    "title": "LEGO Speed Champions Ferrari F40: che differenza c’è tra 75890 e 76934?",
+    "metaTitle": "LEGO Ferrari F40: 75890 vs 76934 | TrackDash",
+    "description": "Confronta le Ferrari F40 LEGO Speed Champions 75890 e 76934 per dimensioni, pezzi e configurazioni. Scopri cosa controllare prima di comprarle usate.",
+    "category": "LEGO Speed Champions",
+    "imageAlt": "Modello LEGO Speed Champions Ferrari F40 Competizione #75890",
+    "answer": "Scegli il 75890 se vuoi una F40 compatta che puoi allestire da corsa o da strada. Scegli il 76934 se preferisci un modello più largo da esporre. Sono due set distinti e il codice è il modo più sicuro per distinguerli negli annunci.",
+    "sections": [
+      {
+        "title": "Dimensioni e configurazioni",
+        "paragraphs": [
+          "Ferrari F40 Competizione #75890. Ha 198 pezzi e misura 13 × 5 × 4 cm (lunghezza × larghezza × altezza). Il cofano e l’alettone intercambiabili permettono di passare dalla Competizione alla F40 stradale.",
+          "Supercar Ferrari F40 #76934. Ha 318 pezzi e misura 15 × 8 × 4 cm. Secondo le misure dichiarate da LEGO, è 3 cm più larga del #75890."
+        ]
+      },
+      {
+        "title": "Cosa controllare prima di comprare usato",
+        "paragraphs": [
+          "1. Chiedi il numero del set e le foto dell’esemplare. Se la scatola manca, confronta le foto con le istruzioni LEGO del codice indicato.",
+          "2. Verifica cosa include l’annuncio. Per il 75890 chiedi le parti per entrambi gli allestimenti. Per entrambi, controlla minifigure, adesivi e condizioni delle parti.",
+          "3. Confronta annunci dello stesso codice e in condizioni simili. Un set aperto ma completo va confrontato con esemplari simili. Considera anche la spedizione."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "LEGO Speed Champions Ferrari F40: what’s the difference between 75890 and 76934?",
+    "metaTitle": "LEGO Ferrari F40: 75890 vs 76934 | TrackDash",
+    "description": "Compare LEGO Speed Champions Ferrari F40 sets 75890 and 76934 by size, piece count and build options, with a checklist for buying used.",
+    "category": "LEGO Speed Champions",
+    "imageAlt": "LEGO Speed Champions Ferrari F40 Competizione #75890 model",
+    "answer": "Choose 75890 for a compact F40 you can configure for road or race. Choose 76934 if you want a wider model to display. They are separate sets, so check the set number when comparing listings.",
+    "sections": [
+      {
+        "title": "Size and build options",
+        "paragraphs": [
+          "Ferrari F40 Competizione #75890. It has 198 pieces and measures 13 × 5 × 4 cm (length × width × height). Swap the hood and rear wing to turn the Competizione into the road-going F40.",
+          "Ferrari F40 Supercar #76934. It has 318 pieces and measures 15 × 8 × 4 cm. Based on LEGO’s listed dimensions, it is 3 cm wider than #75890."
+        ]
+      },
+      {
+        "title": "What to check when buying used",
+        "paragraphs": [
+          "1. Ask for the set number and photos of the actual set. If the box is missing, compare the photos with LEGO’s instructions for that set number.",
+          "2. Check what’s included. For 75890, ask whether the parts for both builds are present. For either set, check the minifigure, stickers and condition of the parts.",
+          "3. Compare listings with the same set number and similar condition. Compare complete opened sets with similar examples and include shipping in the total."
+        ]
+      }
+    ]
+  }
+}
+
+export const speedChampionsGuides = [speedChampionsF40Guide, speedChampionsCollectingGuide]
