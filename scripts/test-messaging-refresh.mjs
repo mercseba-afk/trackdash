@@ -14,6 +14,7 @@ function load(file, mocks, globals = {}) {
   vm.runInNewContext(source, { exports, console, ...globals, require(name) {
     if (name in mocks) return mocks[name]
     if (name === '@/lib/messaging-inbox') return load('lib/messaging-inbox.ts', {})
+    if (name === '@/lib/collection-limit') return load('lib/collection-limit.ts', {})
     if (name === 'react/jsx-runtime') return { jsx: (type, props, key) => ({ type, props, key }), jsxs: (type, props, key) => ({ type, props, key }) }
     if (name === 'lucide-react' || name.startsWith('@/components/') || name === 'next/link') return new Proxy({}, { get: (_, key) => String(key) })
     throw Error('Unexpected import ' + name)
