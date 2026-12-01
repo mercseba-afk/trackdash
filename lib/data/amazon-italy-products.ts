@@ -38,6 +38,7 @@ export const amazonItalyAsinByRelease: Partial<Record<string, string>> = {
   "eb559ff8-784e-56a8-b5b0-5e822d3bfea7": "B0CWH3J5D6", // LEGO 76924
   "f4b42582-9f01-5149-9d55-ba09dcaf7e8d": "B0CWH1Q8B4", // LEGO 76934
   "6fd1f663-94fd-5449-8646-3ed37481b462": "B0DWF1S7NT", // LEGO 77239
+  "60f4a77b-bfc7-5c43-b41c-23c40578d6b0": "B0DWXQ89X4", // LEGO 77241
   "6ecbcd83-cba6-54f4-8940-b2dc46b567c0": "B0DHSBBV6R", // LEGO 77242
   "e667c02e-66d9-5b11-b75d-ce4a2f7ccd98": "B0DHSBYSRB", // LEGO 77247
   "91f8bd50-25e1-58a8-9d17-edcaac95e9f4": "B0FPXCYXHM", // LEGO 77255
