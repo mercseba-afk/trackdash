@@ -64,6 +64,18 @@ export function speedChampionsSetName(set: SpeedChampionsSet, locale: PublicLoca
 }
 
 const setDescriptions: Partial<Record<string, Record<PublicLocale, string>>> = {
+  "77253": {
+    it: "La Bugatti Vision GT riprende la concept car creata per Gran Turismo, con carrozzeria blu, griglia a ferro di cavallo e grande ala posteriore.",
+    en: "The Bugatti Vision GT recreates the Gran Turismo concept car with blue bodywork, a horseshoe grille and a large rear wing.",
+  },
+  "77257": {
+    it: "La McLaren W1 arancione riprende le forme della supercar e include una minifigure di pilota.",
+    en: "The orange McLaren W1 recreates the shape of the supercar and includes a driver minifigure.",
+  },
+  "77244": {
+    it: "La Mercedes-AMG F1 W15 riprende la monoposto della stagione 2024, con livrea Mercedes-AMG PETRONAS, pneumatici posteriori più larghi e una minifigure di pilota.",
+    en: "The Mercedes-AMG F1 W15 recreates the team’s 2024 Formula 1 car with Mercedes-AMG PETRONAS livery, wider rear tyres and a driver minifigure.",
+  },
   "77254": {
     it: "La Ferrari SF90 XX Stradale riprende la carrozzeria bassa, la grande ala posteriore e i dettagli della supercar di Maranello. Il set include un pilota con tuta Ferrari e casco.",
     en: "The Ferrari SF90 XX Stradale captures the low bodywork, large rear wing and details of the Maranello supercar. The set includes a driver in a Ferrari racing suit and helmet.",
