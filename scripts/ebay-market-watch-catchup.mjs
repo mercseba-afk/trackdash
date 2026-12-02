@@ -30,7 +30,7 @@ function canContinueAfterRetailFailure(body, diagnostic) {
 // atomic 24-attempt Rome-day allowance, including failures and abandoned claims.
 export async function continueCatchup(initialBody, {
   token, url, maxCalls, scheduled = false, fetchImpl = fetch, now = Date.now,
-  initialHttpStatus = 200, initialCurlExit = 0,
+  initialHttpStatus = 200, initialCurlExit = 0, reportInitial = false,
   emit = (value) => console.log(JSON.stringify(value)),
 } = {}) {
   const ceiling = scheduled ? 8 : 4
@@ -39,7 +39,7 @@ export async function continueCatchup(initialBody, {
   const deadline = now() + 180_000
   let calls = 1
   const initial = diagnoseScanResponse({ httpStatus: initialHttpStatus, curlExit: initialCurlExit, body })
-  emit(initial)
+  if (reportInitial) emit(initial)
   if (!initial.ok && !canContinueAfterRetailFailure(body, initial)) {
     throw new Error("CATCHUP_INVALID_INITIAL_RESULT")
   }
@@ -86,6 +86,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       scheduled: process.env.GITHUB_EVENT_NAME === "schedule",
       initialHttpStatus: process.argv[3],
       initialCurlExit: process.argv[4],
+      reportInitial: true,
     })
     // Keep retail failures visible in Actions even if the eBay follow-ups succeed.
     if (Number(process.argv[3] ?? 200) !== 200) process.exitCode = 1
