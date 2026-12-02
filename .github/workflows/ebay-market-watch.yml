@@ -57,8 +57,7 @@ jobs:
             -H "Authorization: Bearer ${token}" \
             -H 'Accept: application/json' \
             "${SCAN_URL}" 2>/dev/null)" || curl_exit=$?
-          node --experimental-strip-types scripts/ebay-market-watch-diagnostics.mjs result.json "${status}" "${curl_exit}"
-          TRACKDASH_SCAN_TOKEN="${token}" node --experimental-strip-types scripts/ebay-market-watch-catchup.mjs result.json
+          TRACKDASH_SCAN_TOKEN="${token}" node --experimental-strip-types scripts/ebay-market-watch-catchup.mjs result.json "${status}" "${curl_exit}"
           unset token
 
 # Initial market checks for the four newly cataloged Shadow Shark editions.
