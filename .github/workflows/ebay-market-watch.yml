@@ -71,3 +71,5 @@ jobs:
 
 # Verify Amazon v1 live offers through the existing bounded scanner clock.
 # Collect the completed pilot offer job without another provider submission.
+
+# 2026-12-02 evening: bounded operator recovery for the eBay and LEGO queues.
