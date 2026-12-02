@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { readFileSync, statSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 import { diagnoseScanResponse } from "./ebay-market-watch-diagnostics.mjs"
 import { summarizeCronWorker } from "../lib/market/automation/cron-outcome.ts"
@@ -74,7 +74,12 @@ export async function continueCatchup(initialBody, {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    await continueCatchup(readFileSync(process.argv[2], "utf8"), {
+    const bodyPath = process.argv[2]
+    let body = ""
+    try {
+      if (statSync(bodyPath).size <= 1_048_576) body = readFileSync(bodyPath, "utf8")
+    } catch { /* A transport error may leave no response file. */ }
+    await continueCatchup(body, {
       token: process.env.TRACKDASH_SCAN_TOKEN,
       url: process.env.SCAN_URL,
       maxCalls: process.env.TRACKDASH_SCAN_MAX_CALLS,
