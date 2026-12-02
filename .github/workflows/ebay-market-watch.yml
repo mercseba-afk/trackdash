@@ -3,7 +3,8 @@ name: eBay Market Watch
 on:
   schedule:
     - cron: '43 * * * *'
-  # Dispatch up to FOUR due Releases per invocation, capped at 24/day in SQL.
+  # Scheduled runs can make up to eight calls. Push smoke checks can make up to four.
+  # The database caps eBay scan attempts at 24 per Rome calendar day.
   # Follow-ups run eBay only; individual Mini 4WD Releases
   # retain a 7–45-day adaptive scan interval. More frequent dispatch does NOT
   # rescan every Release hourly, and failed scans are never auto-retried.
