@@ -351,8 +351,11 @@ export function AdminScreen({ initialData }: { initialData: AdminDashboardData }
           `eBay ${result.ebayActive.succeeded}/${result.ebayActive.attempted}`,
           `Ricalcolo ${result.recompute.succeeded}/${result.recompute.attempted}`,
         ]
-        const anyLaneFailed = !result.exactPages.ok || !result.ebayActive.ok || !result.recompute.ok
-        if (anyLaneFailed) {
+        const lanes = [result.exactPages, result.ebayActive, result.recompute]
+        const anyLaneFailed = lanes.some((lane) => !lane.ok || lane.failed > 0)
+        if (anyLaneFailed && lanes.every((lane) => lane.succeeded === 0)) {
+          toast.error(`Aggiornamento non riuscito · ${parts.join(" · ")}`)
+        } else if (anyLaneFailed) {
           toast.warning(`Aggiornamento parziale · ${parts.join(" · ")}`)
         } else {
           toast.success(`Aggiornamento completato · ${parts.join(" · ")}`)
