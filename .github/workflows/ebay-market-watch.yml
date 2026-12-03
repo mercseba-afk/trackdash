@@ -73,3 +73,5 @@ jobs:
 # Collect the completed pilot offer job without another provider submission.
 
 # 2026-12-02 evening: bounded operator recovery for the eBay and LEGO queues.
+
+# 2026-12-03: bounded operator recovery for Mini 4WD and LEGO queues.
