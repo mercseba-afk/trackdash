@@ -74,4 +74,4 @@ jobs:
 
 # 2026-12-02 evening: bounded operator recovery for the eBay and LEGO queues.
 
-# 2026-12-03: bounded operator recovery for Mini 4WD and LEGO queues.
+# 2026-12-03: two bounded operator recovery runs for the Mini 4WD backlog.
