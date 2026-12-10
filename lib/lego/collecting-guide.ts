@@ -112,4 +112,65 @@ export const speedChampionsF40Guide: Guide = {
   }
 }
 
-export const speedChampionsGuides = [speedChampionsF40Guide, speedChampionsCollectingGuide]
+const speedChampionsFenomenoGuide: Guide = {
+  "slug": "lego-speed-champions-lamborghini-fenomeno-77280",
+  "published": "2026-12-10",
+  "image": "/guide/images/TrackDash_Fenomeno_77280.jpg",
+  "imageCredit": "TrackDash",
+  "relatedPath": "/speed-champions/catalog",
+  "relatedLabel": "LEGO Speed Champions",
+  "sourceLinks": [
+    {
+      "label": "LEGO Shop Italia · Lamborghini Fenomeno #77280",
+      "url": "https://www.lego.com/it-it/product/lamborghini-fenomeno-super-sports-car-77280"
+    }
+  ],
+  "it": {
+    "title": "LEGO Lamborghini Fenomeno #77280: uscita, prezzo e cosa include",
+    "metaTitle": "LEGO Lamborghini Fenomeno 77280: uscita | TrackDash",
+    "description": "Scopri quando arriva la Lamborghini Fenomeno LEGO Speed Champions #77280, il prezzo ufficiale in Italia e cosa trovi nel set da 280 pezzi.",
+    "category": "LEGO Speed Champions",
+    "answer": "LEGO Italia indica spedizioni dal 1° gennaio 2027 per la Lamborghini Fenomeno #77280. Alla verifica del 10 dicembre 2026, il set Speed Champions da 280 pezzi è in preordine sullo shop ufficiale italiano a 29,99 €.",
+    "sections": [
+      {
+        "title": "Cosa include la Fenomeno LEGO?",
+        "paragraphs": [
+          "Il set riprende le forme della supercar con elementi curvi sul muso e coprimozzi stampati con lo stemma Lamborghini. Include una minifigure che puoi mettere al volante oppure esporre accanto all’auto con una miniatura della scatola LEGO."
+        ]
+      },
+      {
+        "title": "Conviene prenotarla?",
+        "paragraphs": [
+          "Se vuoi ordinarla subito, cerca 77280 e controlla la data di spedizione e il totale. Il 1° gennaio è la data di inizio spedizioni indicata da LEGO Italia, mentre la consegna dipende dall’ordine.",
+          "Se preferisci aspettare, confronta le offerte sullo stesso codice quando il set arriverà nei negozi. 29,99 € è il prezzo riportato da LEGO Italia alla data del controllo, un riferimento pratico per leggere le offerte iniziali."
+        ]
+      }
+    ],
+    "imageAlt": "Copertina editoriale TrackDash per Lamborghini Fenomeno #77280"
+  },
+  "en": {
+    "title": "LEGO Lamborghini Fenomeno #77280: release date, price and what’s included",
+    "metaTitle": "LEGO Lamborghini Fenomeno 77280: Release | TrackDash",
+    "description": "See when LEGO Italy starts shipping the 280-piece Lamborghini Fenomeno Speed Champions set #77280, its official Italian price and what’s included.",
+    "category": "LEGO Speed Champions",
+    "answer": "LEGO Italy lists January 1, 2027, as the start of shipping for the Lamborghini Fenomeno #77280. On December 10, 2026, the official Italian shop lists the 280-piece Speed Champions set for pre-order at €29.99.",
+    "sections": [
+      {
+        "title": "What’s included?",
+        "paragraphs": [
+          "Curved elements shape the nose, and printed wheel covers carry the Lamborghini shield. You can seat the minifigure in the car or display it beside the model holding a miniature of the LEGO box."
+        ]
+      },
+      {
+        "title": "Should you pre-order?",
+        "paragraphs": [
+          "If you want to order now, search for 77280 and check the shipping date and order total on your regional LEGO shop. January 1 is the shipping start listed by LEGO Italy; your delivery date depends on the order.",
+          "If you can wait, compare offers for the same set number once retailers have stock. In Italy, €29.99 is LEGO’s listed price on December 10, a useful reference when comparing launch offers."
+        ]
+      }
+    ],
+    "imageAlt": "TrackDash editorial cover for Lamborghini Fenomeno #77280"
+  }
+}
+
+export const speedChampionsGuides = [speedChampionsFenomenoGuide, speedChampionsF40Guide, speedChampionsCollectingGuide]

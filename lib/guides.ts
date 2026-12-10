@@ -1,10 +1,76 @@
 export type GuideLocale = "it" | "en"
 type GuideText = { title: string; metaTitle?: string; description: string; category: string; answer: string; sections: { title: string; paragraphs: string[] }[]; imageAlt: string }
-export type Guide = { slug: string; published: string; image: string; sourceLinks: { label: string; url: string }[]; relatedPath: string; relatedLabel: string; it: GuideText; en: GuideText }
+export type Guide = { slug: string; published: string; image: string; imageCredit?: string; sourceLinks: { label: string; url: string }[]; relatedPath: string; relatedLabel: string; it: GuideText; en: GuideText }
 
 // Only reviewed, approved articles belong here. Dates describe editorial changes,
 // not page views or deployments. No scheduler or database reads are required.
 export const guides: Guide[] = [
+{
+  "slug": "tamiya-hornet-jr-vz-18107-uscita",
+  "published": "2026-12-10",
+  "image": "/guide/images/TrackDash_Hornet_18107.jpg",
+  "imageCredit": "TrackDash",
+  "relatedPath": "/catalog",
+  "relatedLabel": "Mini 4WD",
+  "sourceLinks": [
+    {
+      "label": "Tamiya Japan · Hornet Jr. #18107",
+      "url": "https://www.tamiya.com/japan/products/18107/index.html"
+    },
+    {
+      "label": "Tamiya Global · Hornet Jr. #18107",
+      "url": "https://www.tamiya.com/english/products/18107/index.html"
+    }
+  ],
+  "it": {
+    "title": "Tamiya Hornet Jr. VZ #18107: quando esce e cosa include",
+    "metaTitle": "Tamiya Hornet Jr. VZ #18107: uscita e kit | TrackDash",
+    "description": "Scopri quando esce la Mini 4WD Tamiya Hornet Jr. #18107, cosa contiene il kit con telaio VZ e come riconoscere la versione giusta negli annunci.",
+    "category": "Mini 4WD · Nuove uscite",
+    "answer": "Tamiya indica il 12 dicembre 2026 circa per l’uscita giapponese della Hornet Jr. #18107. La nuova Mini 4WD riprende la carrozzeria del buggy radiocomandato Hornet del 1984 e la abbina al telaio VZ. Il codice da cercare è 18107.",
+    "sections": [
+      {
+        "title": "Cosa trovi nella scatola?",
+        "paragraphs": [
+          "Il kit da montare include il motore, gli ingranaggi con rapporto 4,2:1 e gomme slick nere di grande diametro. Servono due pile AA, da acquistare a parte. La carrozzeria riprende il muso con i fari del buggy e include la figura del pilota."
+        ]
+      },
+      {
+        "title": "Cosa controllare se la cerchi in Italia",
+        "paragraphs": [
+          "1. Cerca Tamiya 18107 e controlla che nell’annuncio compaia il telaio VZ. Il nome Hornet, da solo, può portarti anche alla versione radiocomandata.",
+          "2. Prima di prenotare, verifica che il negozio distingua tra preordine e disponibilità e riporti una data di spedizione per l’Italia. Il 12 dicembre è il riferimento pubblicato da Tamiya per il Giappone.",
+          "3. Se confronti un’offerta d’importazione con una italiana, guarda il totale con spedizione ed eventuali costi d’importazione."
+        ]
+      }
+    ],
+    "imageAlt": "Copertina editoriale TrackDash per Hornet Jr. VZ #18107"
+  },
+  "en": {
+    "title": "Tamiya Hornet Jr. VZ #18107: release date and kit contents",
+    "metaTitle": "Tamiya Hornet Jr. VZ #18107: Release Date | TrackDash",
+    "description": "Find the Tamiya Hornet Jr. #18107 launch date in Japan, see what comes in the VZ chassis Mini 4WD kit, and learn what to check in listings.",
+    "category": "Mini 4WD · New releases",
+    "answer": "Tamiya lists around December 12, 2026, for the Hornet Jr. #18107 launch in Japan. This Mini 4WD takes its styling from the 1984 Hornet R/C buggy and uses the VZ chassis. Search for item number 18107.",
+    "sections": [
+      {
+        "title": "What comes in the box?",
+        "paragraphs": [
+          "The assembly kit includes a motor, 4.2:1 gearing and large-diameter black slick tires. You’ll need two AA batteries separately. The body brings over the buggy’s distinctive nose and lights, and the kit includes a driver figure."
+        ]
+      },
+      {
+        "title": "What to check before placing an order",
+        "paragraphs": [
+          "1. Search for Tamiya 18107 and check that the listing specifies the VZ chassis. Searching for Hornet alone may also bring up the R/C buggy.",
+          "2. Check whether your retailer has stock or takes pre-orders, and ask when it expects to ship to your country. December 12 is Tamiya’s approximate date for Japan.",
+          "3. If comparing import and domestic listings, include shipping and any import charges in the total."
+        ]
+      }
+    ],
+    "imageAlt": "TrackDash editorial cover for Hornet Jr. VZ #18107"
+  }
+},
 {
   "slug": "rapporti-mini-4wd-35-4",
   "published": "2026-12-01",
