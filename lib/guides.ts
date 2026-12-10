@@ -8,7 +8,7 @@ export const guides: Guide[] = [
 {
   "slug": "tamiya-hornet-jr-vz-18107-uscita",
   "published": "2026-12-10",
-  "image": "/guide/images/TrackDash_Hornet_18107.jpg",
+  "image": "/guide/images/hornet-18107-racing.jpg",
   "imageCredit": "TrackDash",
   "relatedPath": "/catalog",
   "relatedLabel": "Mini 4WD",
@@ -44,7 +44,7 @@ export const guides: Guide[] = [
         ]
       }
     ],
-    "imageAlt": "Copertina editoriale TrackDash per Hornet Jr. VZ #18107"
+    "imageAlt": "Illustrazione editoriale TrackDash di Hornet Jr. VZ #18107"
   },
   "en": {
     "title": "Tamiya Hornet Jr. VZ #18107: release date and kit contents",
@@ -68,7 +68,7 @@ export const guides: Guide[] = [
         ]
       }
     ],
-    "imageAlt": "TrackDash editorial cover for Hornet Jr. VZ #18107"
+    "imageAlt": "TrackDash editorial illustration of Hornet Jr. VZ #18107"
   }
 },
 {

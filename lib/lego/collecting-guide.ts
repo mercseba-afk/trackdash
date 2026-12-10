@@ -115,7 +115,7 @@ export const speedChampionsF40Guide: Guide = {
 const speedChampionsFenomenoGuide: Guide = {
   "slug": "lego-speed-champions-lamborghini-fenomeno-77280",
   "published": "2026-12-10",
-  "image": "/guide/images/TrackDash_Fenomeno_77280.jpg",
+  "image": "/guide/images/fenomeno-77280-racing.jpg",
   "imageCredit": "TrackDash",
   "relatedPath": "/speed-champions/catalog",
   "relatedLabel": "LEGO Speed Champions",
@@ -146,7 +146,7 @@ const speedChampionsFenomenoGuide: Guide = {
         ]
       }
     ],
-    "imageAlt": "Copertina editoriale TrackDash per Lamborghini Fenomeno #77280"
+    "imageAlt": "Illustrazione editoriale TrackDash di Lamborghini Fenomeno #77280"
   },
   "en": {
     "title": "LEGO Lamborghini Fenomeno #77280: release date, price and what’s included",
@@ -169,7 +169,7 @@ const speedChampionsFenomenoGuide: Guide = {
         ]
       }
     ],
-    "imageAlt": "TrackDash editorial cover for Lamborghini Fenomeno #77280"
+    "imageAlt": "TrackDash editorial illustration of Lamborghini Fenomeno #77280"
   }
 }
 
