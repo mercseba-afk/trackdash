@@ -152,10 +152,10 @@ export async function insertMessage(
 // Badge count = unread incoming chat messages + unseen pending requests owned
 // by this collector. Counting events (rather than conversations) gives the
 // familiar 1, 2, 3… badge while keeping a pending request worth exactly one.
-export async function getUnreadMessagingCount(userId: string, dbClient: Database = defaultDb, scope: MessagingScope = "existing") {
-  const rows = await dbClient.execute(sql<{ unread_count: number }>`
+export async function getUnreadMessagingByConversation(userId: string, dbClient: Database = defaultDb, scope: MessagingScope = "existing") {
+  const rows = await dbClient.execute<{ conversation_id: string; message_count: number; request_count: number }>(sql`
     with incoming_messages as (
-      select m.id
+      select c.id as conversation_id, 'message' as kind
       from public.messages m
       join public.conversations c on c.id = m.conversation_id
       left join public.conversation_reads cr
@@ -166,7 +166,7 @@ export async function getUnreadMessagingCount(userId: string, dbClient: Database
         and m.created_at > coalesce(cr.last_read_at, '-infinity'::timestamptz)
     ),
     unseen_requests as (
-      select c.id
+      select c.id as conversation_id, 'request' as kind
       from public.conversations c
       left join public.conversation_reads cr
         on cr.conversation_id = c.id and cr.user_id = ${userId}::uuid
@@ -175,13 +175,27 @@ export async function getUnreadMessagingCount(userId: string, dbClient: Database
         and c.status = 'pending'
         and c.created_at > coalesce(cr.last_read_at, '-infinity'::timestamptz)
     )
-    select (
-      (select count(*) from incoming_messages) +
-      (select count(*) from unseen_requests)
-    )::int as unread_count
+    select conversation_id,
+      count(*) filter (where kind = 'message')::int as message_count,
+      count(*) filter (where kind = 'request')::int as request_count
+    from (
+      select * from incoming_messages
+      union all
+      select * from unseen_requests
+    ) as events
+    group by conversation_id
   `)
 
-  return Number(rows[0]?.unread_count ?? 0)
+  return rows.map((row) => ({
+    conversationId: row.conversation_id,
+    messageCount: Number(row.message_count),
+    requestCount: Number(row.request_count),
+  }))
+}
+
+export async function getUnreadMessagingCount(userId: string, dbClient: Database = defaultDb, scope: MessagingScope = "existing") {
+  const rows = await getUnreadMessagingByConversation(userId, dbClient, scope)
+  return rows.reduce((count, row) => count + row.messageCount + row.requestCount, 0)
 }
 
 export async function markConversationRead(
