@@ -95,6 +95,9 @@ export function MessagesScreenV2({ universe = "mini4wd" }: { universe?: Messagin
     const channel = supabase
       .channel(`conversation-list:${userId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "conversations" }, refresh)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "marketplace_offers" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "marketplace_sales" }, refresh)
       .subscribe((status) => {
         if (status === "SUBSCRIBED") refresh()
       })
@@ -138,8 +141,9 @@ export function MessagesScreenV2({ universe = "mini4wd" }: { universe?: Messagin
     try {
       await markConversationReadAction(conversationId)
       window.dispatchEvent(new Event("trackdash:messaging-read"))
+      void refreshConversations().catch(() => {})
     } catch {}
-  }, [])
+  }, [refreshConversations])
 
   React.useEffect(() => {
     if (!selectedId || selected?.status === "accepted" || document.visibilityState !== "visible") return
@@ -204,6 +208,7 @@ export function MessagesScreenV2({ universe = "mini4wd" }: { universe?: Messagin
   function closeConversation() {
     setDraft("")
     window.history.replaceState(null, "", inboxPath)
+    void refreshConversations().catch(() => {})
   }
 
   const submitMessage = React.useCallback(async () => {
@@ -274,36 +279,59 @@ export function MessagesScreenV2({ universe = "mini4wd" }: { universe?: Messagin
             <CardTitle className="text-base">{it ? "Conversazioni" : "Conversations"}</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            {conversations.length === 0 ? (
-              <div className="px-4 py-10 text-center text-sm text-muted-foreground">
-                {it ? "Nessuna conversazione per questo universo." : "No conversations for this universe."}
-              </div>
-            ) : conversations.map((conversation, index) => (
-              <button
-                type="button"
-                key={conversation.id}
-                onClick={() => selectConversation(conversation.id)}
-                className={`flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-muted/45 ${index !== conversations.length - 1 ? "border-b" : ""}`}
-              >
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand/10 font-semibold uppercase text-brand">
-                  {conversation.otherUsername.slice(0, 1)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="truncate text-[15px] font-semibold">{conversation.otherUsername}</p>
-                    {statusBadge(conversation.status, it)}
+            {conversations.map((conversation, index) => {
+              const { messageCount, requestCount, offerCount, followupCount, confirmationCount } = conversation.inboxActivity
+              const unreadLabels = [
+                messageCount > 0 && (it
+                  ? messageCount === 1 ? "1 messaggio non letto" : `${messageCount} messaggi non letti`
+                  : messageCount === 1 ? "1 unread message" : `${messageCount} unread messages`),
+                requestCount > 0 && (it ? "Nuova richiesta" : "New request"),
+              ].filter((label): label is string => typeof label === "string")
+              const dealLabels = [
+                offerCount > 0 && (it ? "Nuova offerta" : "New offer"),
+                followupCount > 0 && (it ? "Promemoria vendita" : "Sale reminder"),
+                confirmationCount > 0 && (it ? "Vendita da confermare" : "Confirm sale"),
+              ].filter((label): label is string => typeof label === "string")
+
+              const rowBackground = unreadLabels.length > 0
+                ? "bg-brand/10 hover:bg-brand/15"
+                : dealLabels.length > 0
+                  ? "bg-amber-500/15 hover:bg-amber-500/20"
+                  : "hover:bg-muted/45"
+
+              return (
+                <button
+                  type="button"
+                  key={conversation.id}
+                  onClick={() => selectConversation(conversation.id)}
+                  className={`flex w-full items-center gap-3 px-4 py-4 text-left transition-colors ${rowBackground} ${index !== conversations.length - 1 ? "border-b" : ""}`}
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand/10 font-semibold uppercase text-brand">
+                    {conversation.otherUsername.slice(0, 1)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="truncate text-[15px] font-semibold">{conversation.otherUsername}</p>
+                      {statusBadge(conversation.status, it)}
+                    </div>
+                    <div className="mt-1 flex min-w-0 items-center gap-2">
+                      {universeBadge(conversation.vertical)}
+                      <p className="min-w-0 truncate text-sm text-foreground/80">
+                        {conversation.release.editionName}{conversation.release.itemNumber ? ` · #${conversation.release.itemNumber}` : ""}
+                      </p>
+                    </div>
+                    {(unreadLabels.length > 0 || dealLabels.length > 0) && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {unreadLabels.map((label) => <Badge key={label} className="bg-brand/15 text-foreground">{label}</Badge>)}
+                        {dealLabels.map((label) => <Badge key={label} className="bg-amber-500/20 text-foreground">{label}</Badge>)}
+                      </div>
+                    )}
+                    <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{conversation.requestMessage}</p>
                   </div>
-                  <div className="mt-1 flex min-w-0 items-center gap-2">
-                    {universeBadge(conversation.vertical)}
-                    <p className="min-w-0 truncate text-sm text-foreground/80">
-                      {conversation.release.editionName}{conversation.release.itemNumber ? ` · #${conversation.release.itemNumber}` : ""}
-                    </p>
-                  </div>
-                  <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{conversation.requestMessage}</p>
-                </div>
-                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-              </button>
-            ))}
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                </button>
+              )
+            })}
           </CardContent>
         </Card>
       </div>

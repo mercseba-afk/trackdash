@@ -11,6 +11,7 @@ import {
   getConversationForUser,
   getConversationsForUser,
   getMessagesForConversation,
+  getUnreadMessagingByConversation,
   getUnreadMessagingCount,
   insertMessage,
   markConversationRead,
@@ -30,7 +31,7 @@ import {
   snoozeMarketplaceFollowup,
   type DealCurrency,
 } from "@/lib/db/queries/deals"
-import { getUnreadDealNotificationCount } from "@/lib/db/queries/deal-notifications"
+import { getUnreadDealNotificationCount, getUnreadDealsByConversation } from "@/lib/db/queries/deal-notifications"
 import { resolveHistoricalEurBasis } from "@/lib/fx/ecb"
 import { recomputeReleaseMarketSignal } from "@/lib/market/pipeline/market-r3-service"
 import type { MarketCondition } from "@/lib/market/pipeline/types"
@@ -114,12 +115,18 @@ export async function getMyConversationsAction(scope: MessagingScope = "existing
   if (!user) return []
 
   return withUserContext(user.id, async (tx) => {
-    const [rows, blocks] = await Promise.all([
+    const [rows, blocks, unread, deals] = await Promise.all([
       getConversationsForUser(user.id, tx, scope),
       getBlocksForUser(user.id, tx),
+      getUnreadMessagingByConversation(user.id, tx, scope),
+      getUnreadDealsByConversation(user.id, tx, scope),
     ])
+    const unreadById = new Map(unread.map((item) => [item.conversationId, item]))
+    const dealsById = new Map(deals.map((item) => [item.conversationId, item]))
 
     return rows.map((row) => {
+      const readActivity = unreadById.get(row.id)
+      const dealActivity = dealsById.get(row.id)
       const isOwner = row.ownerId === user.id
       const otherUserId = isOwner ? row.requesterId : row.ownerId
       const blockedByMe = blocks.some((block) => block.blockerId === user.id && block.blockedId === otherUserId)
@@ -132,6 +139,13 @@ export async function getMyConversationsAction(scope: MessagingScope = "existing
 
       return {
         id: row.id,
+        inboxActivity: {
+          messageCount: readActivity?.messageCount ?? 0,
+          requestCount: readActivity?.requestCount ?? 0,
+          offerCount: dealActivity?.offerCount ?? 0,
+          followupCount: dealActivity?.followupCount ?? 0,
+          confirmationCount: dealActivity?.confirmationCount ?? 0,
+        },
         vertical,
         status: row.status as "pending" | "accepted" | "declined",
         isOwner,

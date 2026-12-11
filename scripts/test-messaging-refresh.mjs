@@ -122,3 +122,40 @@ test('legacy notification links keep the exact conversation through login and un
   row = { slug: 'mini4wd' }
   assert.ok(await open())
 })
+
+test('the inbox highlights only the conversation that has a sale reminder or unread messages', () => {
+  const f = fixture()
+  const noActivity = { messageCount: 0, requestCount: 0, offerCount: 0, followupCount: 0, confirmationCount: 0 }
+  const shared = {
+    status: 'accepted',
+    vertical: 'speedchampions',
+    otherUsername: 'collector',
+    release: { editionName: 'Ferrari F40 Competizione', itemNumber: '75890' },
+    requestMessage: 'Ciao',
+  }
+  const rows = [
+    { ...shared, id: 'quiet', inboxActivity: noActivity },
+    { ...shared, id: 'reminder', inboxActivity: { ...noActivity, followupCount: 1 } },
+    { ...shared, id: 'unread', inboxActivity: { ...noActivity, messageCount: 2 } },
+  ]
+  f.react.useState = value => [Array.isArray(value) ? rows : value === true ? false : value, () => {}]
+  const { MessagesScreenV2 } = load('components/screens/messages-screen-v2.tsx', {
+    react: f.react,
+    'next/navigation': { useSearchParams: () => ({ get: () => null }) },
+    '@/lib/actions/messaging': {},
+    '@/lib/supabase/client': {},
+    '@/lib/store': { useStore: () => ({ user: { id: 'collector' } }) },
+    '@/lib/i18n': { useI18n: () => ({ locale: 'it', t: value => value }) },
+    sonner: { toast: {} },
+  })
+
+  const view = MessagesScreenV2({ universe: 'speedchampions' })
+  const listCard = view.props.children[1]
+  const [quiet, reminder, unread] = listCard.props.children[1].props.children
+  assert.doesNotMatch(quiet.props.className, /bg-(amber|brand)/)
+  assert.match(reminder.props.className, /bg-amber/)
+  assert.match(unread.props.className, /bg-brand/)
+  assert.match(JSON.stringify(reminder), /Promemoria vendita/)
+  assert.match(JSON.stringify(unread), /2 messaggi non letti/)
+  assert.doesNotMatch(JSON.stringify(quiet), /Promemoria vendita|messaggi non letti/)
+})
