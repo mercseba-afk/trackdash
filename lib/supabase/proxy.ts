@@ -21,9 +21,10 @@
 
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
+import { SESSION_PRESENT_HEADER } from "@/lib/auth/session-header"
 
 export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request })
+  const refreshedCookies = NextResponse.next()
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -37,9 +38,8 @@ export async function updateSession(request: NextRequest) {
           for (const { name, value } of cookiesToSet) {
             request.cookies.set(name, value)
           }
-          response = NextResponse.next({ request })
           for (const { name, value, options } of cookiesToSet) {
-            response.cookies.set(name, value, options)
+            refreshedCookies.cookies.set(name, value, options)
           }
         },
       },
@@ -54,6 +54,11 @@ export async function updateSession(request: NextRequest) {
   const assurance = user
     ? await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
     : { data: null, error: null }
+
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set(SESSION_PRESENT_HEADER, user ? "1" : "0")
+  const response = NextResponse.next({ request: { headers: requestHeaders } })
+  for (const cookie of refreshedCookies.cookies.getAll()) response.cookies.set(cookie)
 
   return {
     response,

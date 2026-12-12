@@ -26,12 +26,15 @@ function nextResponse(request) {
     kind: "next",
     request,
     cookieWrites,
-    cookies: { set: (...args) => cookieWrites.push(args) },
+    cookies: {
+      set: (...args) => cookieWrites.push(args),
+      getAll: () => cookieWrites.map(([cookie]) => cookie),
+    },
     headers: new Headers(),
   }
 }
 
-function createProxy({ user = null, aal = null, catalogPreview = false, racingPreview = false } = {}) {
+function createProxy({ user = null, aal = null, catalogPreview = false, racingPreview = false, refreshedCookie } = {}) {
   const exports = {}
   const sessionCalls = []
   const transpiled = ts.transpileModule(read("proxy.ts"), {
@@ -55,7 +58,7 @@ function createProxy({ user = null, aal = null, catalogPreview = false, racingPr
                 return nextResponse(request)
               }
               static redirect(url) {
-                return { kind: "redirect", location: String(url) }
+                return { ...nextResponse(), kind: "redirect", location: String(url) }
               }
             },
           }
@@ -69,7 +72,9 @@ function createProxy({ user = null, aal = null, catalogPreview = false, racingPr
           return {
             updateSession: async (request) => {
               sessionCalls.push(request.nextUrl.pathname)
-              return { response: nextResponse(request), user, aal }
+              const response = nextResponse(request)
+              if (refreshedCookie) response.cookies.set(refreshedCookie)
+              return { response, user, aal }
             },
           }
         }
@@ -168,12 +173,18 @@ test("normal browser pages still refresh session and preserve public locale cook
 })
 
 test("signed-in sessions, auth redirects and MFA checks remain active", async () => {
-  const signedIn = createProxy({ user: { id: "fixture" } })
+  const refreshedCookie = { name: "session", value: "refreshed", path: "/" }
+  const signedIn = createProxy({ user: { id: "fixture" }, refreshedCookie })
   assert.equal((await signedIn.proxy(request("/dashboard"))).kind, "next")
   const login = await signedIn.proxy(request("/login"))
   assert.equal(login.kind, "redirect")
   assert.match(login.location, /\/dashboard$/)
-  assert.equal(signedIn.sessionCalls.length, 2)
+  assert.deepEqual(login.cookieWrites, [[refreshedCookie]])
+  const signup = await signedIn.proxy(request("/signup?next=%2Fspeed-champions%2Fcatalog"))
+  assert.match(signup.location, /\/speed-champions\/catalog$/)
+  const unsafeNext = await signedIn.proxy(request("/login?next=%2F%5Cexample.com"))
+  assert.match(unsafeNext.location, /\/dashboard$/)
+  assert.equal(signedIn.sessionCalls.length, 4)
 
   const mfa = createProxy({
     user: { id: "fixture" },

@@ -45,7 +45,7 @@ export function CatalogSelector({ onOpen, className = "" }: { onOpen?: () => voi
       <button
         ref={triggerRef}
         type="button"
-        className="racing-chip"
+        className="racing-chip racing-catalog-trigger"
         aria-expanded={open}
         aria-controls="racing-catalog-options"
         onClick={() => {
@@ -53,11 +53,12 @@ export function CatalogSelector({ onOpen, className = "" }: { onOpen?: () => voi
           onOpen?.()
         }}
       >
-        <span className="inline-flex shrink-0 items-center gap-1" aria-hidden="true">
+        <span className="racing-catalog-dots inline-flex shrink-0 items-center gap-1" aria-hidden="true">
           <span className="size-2 shrink-0 rounded-full bg-[#2563eb]" />
           <span className="size-2 shrink-0 rounded-full bg-[#ba6b00]" />
         </span>
-        <span>{locale === "it" ? "Scegli un catalogo" : "Choose a catalog"}</span>
+        <span className="racing-catalog-label">{locale === "it" ? "Scegli un catalogo" : "Choose a catalog"}</span>
+        <span className="racing-catalog-label-short">{locale === "it" ? "Cataloghi" : "Catalogs"}</span>
         <ChevronDown size={15} aria-hidden="true" />
       </button>
       {open && (

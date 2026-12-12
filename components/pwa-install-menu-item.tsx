@@ -78,7 +78,7 @@ function canShowInstallControl(state: PwaState) {
   return state === "ready" || state === "manual" || (state === "waiting" && isAndroidChromium())
 }
 
-export function PwaInstallButton() {
+export function PwaInstallButton({ labelled = false }: { labelled?: boolean } = {}) {
   const { locale } = useI18n()
   const state = usePwaState()
 
@@ -89,13 +89,14 @@ export function PwaInstallButton() {
   return (
     <Button
       variant="ghost"
-      size="icon"
+      size={labelled ? "sm" : "icon"}
       aria-label={label}
       title={label}
       onClick={requestInstall}
       className="text-brand hover:bg-brand/10 hover:text-brand"
     >
       <Download />
+      {labelled && label}
     </Button>
   )
 }

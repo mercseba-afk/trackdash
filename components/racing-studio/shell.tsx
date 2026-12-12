@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { Menu } from "lucide-react"
+import { PwaInstallButton } from "@/components/pwa-install-menu-item"
 import { LanguageSwitch } from "@/components/language-switch"
 import { CatalogSelector, racingCatalogs } from "@/components/racing-studio/catalog-selector"
 import { SpeedChampionsDisclaimer } from "@/components/speed-champions/disclaimer"
@@ -16,14 +17,20 @@ import { useRacingStudio } from "./context"
 
 export function RacingShell({ children }: { children: React.ReactNode }) {
   const { locale } = useI18n()
-  const { user } = useStore()
-  const { preview } = useRacingStudio()
+  const { user, hydrated } = useStore()
+  const { preview, initiallySignedIn } = useRacingStudio()
+  const signedIn = Boolean(user || (!hydrated && initiallySignedIn))
   const pathname = usePathname()
   const it = locale === "it"
   const href = (path: string) => localizePublicPath(path, locale)
+  const next = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname)}`
+  const loginHref = `/login${next}`
+  const signupHref = `/signup${next}`
   const lego = /^\/(?:en\/)?speed-champions(?:\/|$)/.test(pathname)
-  const [navOpen, setNavOpen] = useState(false)
-  const navTrigger = useRef<HTMLButtonElement>(null)
+  const mobileMenu = useRef<HTMLDetailsElement>(null)
+  const navTrigger = useRef<HTMLElement>(null)
+  const previousPath = useRef(pathname)
+  const navLabel = it ? "Navigazione principale" : "Main navigation"
   const navItems = [
     [lego ? "/speed-champions/market" : "/market", it ? "Valori di mercato" : "Market values"],
     ["/guide", it ? "Guide" : "Guides"],
@@ -32,22 +39,31 @@ export function RacingShell({ children }: { children: React.ReactNode }) {
     ["/shop", it ? "Mercatino" : "Marketplace"],
   ]
 
+  function closeMenu() {
+    if (mobileMenu.current) mobileMenu.current.open = false
+  }
+
   useEffect(() => {
-    setNavOpen(false)
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
+    closeMenu()
   }, [pathname])
 
   useEffect(() => {
-    if (!navOpen) return
     function escape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return
-      setNavOpen(false)
+      if (event.key !== "Escape" || !mobileMenu.current?.open) return
+      closeMenu()
       navTrigger.current?.focus()
     }
     document.addEventListener("keydown", escape)
-    return () => {
-      document.removeEventListener("keydown", escape)
-    }
-  }, [navOpen])
+    return () => document.removeEventListener("keydown", escape)
+  }, [])
+
+  const navigationLinks = navItems.map(([path, label]) => (
+    <Link key={path} href={href(path)} aria-current={pathname === href(path) ? "page" : undefined} onClick={closeMenu}>
+      {label}
+    </Link>
+  ))
 
   return (
     <div className="racing-site">
@@ -55,23 +71,36 @@ export function RacingShell({ children }: { children: React.ReactNode }) {
       {preview && <div className="racing-test-label">{it ? "ANTEPRIMA PRIVATA · DATI DI TEST" : "PRIVATE PREVIEW · TEST DATA"}</div>}
       <header className="racing-header">
         <div className="racing-wrap racing-header-row">
-          <Link href={href("/")} aria-label="TrackDash">
+          <Link href={href("/")} aria-label="TrackDash" className="racing-header-brand">
             <Image className="racing-logo" src="/racing-studio/logo.webp" width={170} height={45} alt="TrackDash" priority />
           </Link>
-          <CatalogSelector onOpen={() => setNavOpen(false)} />
-          <nav id="racing-navigation" aria-label={it ? "Navigazione principale" : "Main navigation"} className={navOpen ? "racing-nav racing-nav-open" : "racing-nav"}>
-            {navItems.map(([path, label]) => <Link key={path} href={href(path)} aria-current={pathname === href(path) ? "page" : undefined} onClick={() => setNavOpen(false)}>{label}</Link>)}
-            <div className="racing-mobile-account">
-              <LanguageSwitch />
-              <Link href={user ? "/dashboard" : "/login"}>{user ? (it ? "Il tuo account" : "Your account") : (it ? "Accedi" : "Sign in")}</Link>
-            </div>
+          <CatalogSelector onOpen={closeMenu} />
+          <nav aria-label={navLabel} className="racing-nav">
+            {navigationLinks}
           </nav>
           <div className="racing-account">
-            <LanguageSwitch />
-            <Link href={user ? "/dashboard" : "/login"}>{user ? (it ? "Il tuo account" : "Your account") : (it ? "Accedi" : "Sign in")}</Link>
-            {!user && <Link className="racing-button racing-button-small" href="/signup">{it ? "Registrati" : "Sign up"}</Link>}
+            <div className="racing-account-language"><LanguageSwitch /></div>
+            {signedIn ? (
+              <Link className="racing-account-link" href="/dashboard">Account</Link>
+            ) : (
+              <>
+                <Link className="racing-account-link" href={loginHref}>{it ? "Accedi" : "Sign in"}</Link>
+                <Link className="racing-button racing-button-small racing-signup" href={signupHref}>{it ? "Registrati" : "Sign up"}</Link>
+              </>
+            )}
           </div>
-          <button ref={navTrigger} type="button" className="racing-nav-toggle racing-chip" aria-label={it ? "Apri navigazione" : "Open navigation"} aria-expanded={navOpen} aria-controls="racing-navigation" onClick={() => setNavOpen(!navOpen)}><Menu size={20} aria-hidden="true" /></button>
+          <details suppressHydrationWarning ref={mobileMenu} className="racing-mobile-menu">
+            <summary ref={navTrigger} className="racing-nav-toggle racing-chip" aria-label={it ? "Menu di navigazione" : "Navigation menu"}>
+              <Menu size={20} aria-hidden="true" />
+            </summary>
+            <nav aria-label={navLabel} className="racing-nav racing-nav-panel">
+              {navigationLinks}
+              <div className="racing-mobile-account">
+                <LanguageSwitch />
+                {!preview && <PwaInstallButton labelled />}
+              </div>
+            </nav>
+          </details>
         </div>
       </header>
       <main id="racing-content" className="racing-content">{children}</main>
@@ -84,7 +113,7 @@ export function RacingShell({ children }: { children: React.ReactNode }) {
           </div>
           {racingCatalogs.map((gallery) => <div key={gallery.catalog}><strong>{gallery.title}</strong><Link href={href(gallery.catalog)}>{it ? "Catalogo" : "Catalog"}</Link><Link href={href(gallery.market)}>{it ? "Valori di mercato" : "Market values"}</Link></div>)}
           <div><strong>TrackDash</strong>{navItems.slice(1).map(([path, label]) => <Link key={path} href={href(path)}>{label}</Link>)}</div>
-          <div><strong>{it ? "Account e informazioni" : "Account and information"}</strong><Link href={user ? "/dashboard" : "/login"}>{user ? (it ? "Il tuo account" : "Your account") : (it ? "Accedi" : "Sign in")}</Link><Link href={href("/privacy")}>Privacy</Link><Link href={href("/terms")}>{it ? "Condizioni d’uso" : "Terms of use"}</Link></div>
+          <div><strong>{it ? "Account e informazioni" : "Account and information"}</strong><Link href={signedIn ? "/dashboard" : loginHref}>{signedIn ? (it ? "Il tuo account" : "Your account") : (it ? "Accedi" : "Sign in")}</Link><Link href={href("/privacy")}>Privacy</Link><Link href={href("/terms")}>{it ? "Condizioni d’uso" : "Terms of use"}</Link></div>
         </div>
         <p className="racing-wrap racing-footer-note" style={{ fontSize: "0.75rem" }}>
           {it ? "Come affiliato Amazon, ricevo una commissione sugli acquisti idonei." : "As an Amazon Associate I earn from qualifying purchases."}

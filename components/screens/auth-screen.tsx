@@ -11,16 +11,7 @@ import { GoogleAuthButton } from "@/components/google-auth-button"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
-
-const COUNTRIES = ["Japan", "United States", "Germany", "France", "United Kingdom", "Italy", "Spain", "Other"]
-
-function countryLabel(country: string, it: boolean) {
-  if (!it) return country
-  const labels: Record<string, string> = { Japan: "Giappone", "United States": "Stati Uniti", Germany: "Germania", France: "Francia", "United Kingdom": "Regno Unito", Italy: "Italia", Spain: "Spagna", Other: "Altro" }
-  return labels[country] ?? country
-}
 
 function withNext(path: string, nextPath?: string) {
   return nextPath ? `${path}?next=${encodeURIComponent(nextPath)}` : path
@@ -97,32 +88,11 @@ export function AuthScreen({ mode, nextPath, confirmationError = false, racing =
         <div aria-hidden className="pointer-events-none absolute bottom-[-180px] left-[-60px] size-[420px] rounded-full bg-[#1558e8]/25 blur-3xl" />
       </aside>
 
-      <main className="flex min-h-svh items-center justify-center px-5 py-16 sm:px-8 lg:min-h-0 lg:px-12">
+      <main className="flex min-h-svh items-center justify-center px-5 py-8 sm:px-8 sm:py-16 lg:min-h-0 lg:px-12">
         <div className="w-full max-w-md">
-          <div className="mb-5 overflow-hidden rounded-3xl bg-[#0b3275] p-5 text-white shadow-[0_16px_40px_rgba(11,50,117,0.18)] lg:hidden">
-            <div className="relative z-10">{racing ? <Link href="/" aria-label="TrackDash"><BrandMark tone="invert" className="auth-racing-logo-mobile" /></Link> : <BrandMark tone="invert" />}</div>
-            <div className="relative z-10 mt-5">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">
-                {mode === "signup"
-                  ? (it ? "LA TUA COLLEZIONE, SU TRACKDASH" : "YOUR COLLECTION, ON TRACKDASH")
-                  : (it ? "BENTORNATO SU TRACKDASH" : "WELCOME BACK TO TRACKDASH")}
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold leading-tight tracking-[-0.035em]">
-                {mode === "signup"
-                  ? (it ? <>Inizia dalla tua <span className="text-[#9fc0ff]">prima Release.</span></> : <>Start with your <span className="text-[#9fc0ff]">first Release.</span></>)
-                  : (it ? <>Entra nel tuo <span className="text-[#9fc0ff]">TrackDash.</span></> : <>Enter your <span className="text-[#9fc0ff]">TrackDash.</span></>)}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-white/70">
-                {mode === "signup"
-                  ? (racing ? (it ? "Organizza Mini 4WD e LEGO Speed Champions con un solo account." : "Organize Mini 4WD and LEGO Speed Champions with one account.") : it
-                    ? "Aggiungi le Mini 4WD che possiedi e costruisci la tua collezione, una Release alla volta."
-                    : "Add the Mini 4WDs you own and build your collection, one Release at a time.")
-                  : (it
-                    ? "La tua collezione, i valori di mercato e le Release che segui sono qui."
-                    : "Your collection, market values and the Releases you follow are here.")}
-              </p>
-            </div>
-          </div>
+          <Link href={racing ? "/" : "/catalog"} className="mx-auto mb-4 flex w-fit lg:hidden" aria-label="TrackDash">
+            <BrandMark />
+          </Link>
           <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-[0_18px_55px_rgba(15,23,42,0.07)] sm:p-8">
             {preview && <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{it ? "Anteprima di test. Accesso e registrazione sono disattivati." : "Test preview. Sign-in and registration are disabled."}</p>}
             <div inert={preview || undefined}>
@@ -205,7 +175,6 @@ function SignupForm({ nextPath }: { nextPath?: string }) {
   const it = locale === "it"
   const [email, setEmail] = React.useState("")
   const [username, setUsername] = React.useState("")
-  const [country, setCountry] = React.useState("Japan")
   const [password, setPassword] = React.useState("")
   const [showPassword, setShowPassword] = React.useState(false)
   const [pending, setPending] = React.useState(false)
@@ -223,7 +192,7 @@ function SignupForm({ nextPath }: { nextPath?: string }) {
       email,
       password,
       options: {
-        data: { username: username.trim(), country, onboarding_completed: false },
+        data: { username: username.trim(), onboarding_completed: false },
         emailRedirectTo: (() => {
           const callback = new URL("/auth/callback", window.location.origin)
           callback.searchParams.set("flow", "signup")
@@ -256,7 +225,7 @@ function SignupForm({ nextPath }: { nextPath?: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
-      <div><p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.17em] text-brand">{it ? "Account gratuito" : "Free account"}</p><h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{it ? "Inizia la tua Collection." : "Start your Collection."}</h1><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{nextPath ? (it ? "Crea l'account, completa il breve onboarding e poi torna alla Release da cui sei partito." : "Create your account, complete the short onboarding, then return to the Release you started from.") : (it ? "Aggiungi le Release che possiedi, segui il loro valore e fai crescere la tua collezione su TrackDash." : "Add the Releases you own, follow their value and grow your collection on TrackDash.")}</p></div>
+      <div><p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.17em] text-brand">{it ? "Account gratuito" : "Free account"}</p><h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{it ? "Inizia la tua Collection." : "Start your Collection."}</h1><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{nextPath ? (it ? "Dopo la registrazione tornerai alla pagina da cui sei partito." : "After signing up, you’ll return to the page you started from.") : (it ? "Aggiungi le Release che possiedi, segui il loro valore e fai crescere la tua collezione su TrackDash." : "Add the Releases you own, follow their value and grow your collection on TrackDash.")}</p></div>
       <GoogleAuthButton nextPath={nextPath} />
       <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
@@ -266,7 +235,6 @@ function SignupForm({ nextPath }: { nextPath?: string }) {
       <FieldGroup>
         <Field><FieldLabel htmlFor="username">Username</FieldLabel><Input id="username" className="h-11 rounded-xl" autoComplete="username" placeholder="speedstar" value={username} onChange={(e) => setUsername(e.target.value)} /></Field>
         <Field><FieldLabel htmlFor="signup-email">Email</FieldLabel><Input id="signup-email" className="h-11 rounded-xl" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-        <Field><FieldLabel htmlFor="country">{it ? "Paese" : "Country"}</FieldLabel><Select value={country} onValueChange={(v) => setCountry(v as string)}><SelectTrigger id="country" className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger><SelectContent>{COUNTRIES.map((c) => <SelectItem key={c} value={c}>{countryLabel(c, it)}</SelectItem>)}</SelectContent></Select></Field>
         <Field>
           <FieldLabel htmlFor="signup-password">Password</FieldLabel>
           <div className="relative">

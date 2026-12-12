@@ -74,9 +74,15 @@ function publicSeoLocale(pathname: string): "it" | "en" | null {
 }
 
 function safeInternalNext(value: string | null): string | null {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return null
+  if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u001f]/.test(value)) return null
   if (SIGNED_OUT_AUTH_PATHS.some((path) => matchesPrefix(value.split("?", 1)[0], path))) return null
   return value
+}
+
+function redirectWithSession(url: URL, sessionResponse: NextResponse) {
+  const redirect = NextResponse.redirect(url)
+  for (const cookie of sessionResponse.cookies.getAll()) redirect.cookies.set(cookie)
+  return redirect
 }
 
 export async function proxy(request: NextRequest) {
@@ -138,7 +144,7 @@ export async function proxy(request: NextRequest) {
     url.pathname = "/login"
     url.search = ""
     url.searchParams.set("next", `${pathname}${search}`)
-    return NextResponse.redirect(url)
+    return redirectWithSession(url, response)
   }
 
   const needsMfa = Boolean(user && aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2")
@@ -151,12 +157,12 @@ export async function proxy(request: NextRequest) {
     url.pathname = "/mfa"
     url.search = ""
     url.searchParams.set("next", destination)
-    return NextResponse.redirect(url)
+    return redirectWithSession(url, response)
   }
 
   if (user && isAuthPath) {
     const destination = safeInternalNext(request.nextUrl.searchParams.get("next")) ?? "/dashboard"
-    return NextResponse.redirect(new URL(destination, request.url))
+    return redirectWithSession(new URL(destination, request.url), response)
   }
 
   return response

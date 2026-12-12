@@ -289,7 +289,12 @@ export function PwaInstallManager() {
               <SquarePlus className="mt-0.5 size-4 shrink-0 text-brand" />
               <div>
                 <p className="font-medium">{isSafariBrowser() ? "2." : "3."} {it ? "Scegli Aggiungi alla schermata Home" : "Choose Add to Home Screen"}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{it ? "Conferma: TrackDash si aprirà dalla Home in modalità app." : "Confirm: TrackDash will open from the Home Screen in app mode."}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{it
+                  ? "Se la voce non compare, scorri fino a Modifica azioni e aggiungila all’elenco."
+                  : "If the action is missing, scroll down to Edit Actions and add it to the list."}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{it
+                  ? "Attiva Apri come app web, se presente, poi tocca Aggiungi."
+                  : "Turn on Open as Web App if available, then tap Add."}</p>
               </div>
             </div>
           </div>

@@ -2,7 +2,7 @@ import { isRacingStudioEnabled, isRacingStudioPreview } from "@/lib/racing-studi
 import { RacingStudioProvider } from "@/components/racing-studio/context"
 import { Analytics } from "@vercel/analytics/next"
 import type { Metadata, Viewport } from "next"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { Instrument_Sans, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import "./racing-studio.css"
@@ -12,6 +12,7 @@ import { PwaInstallManager } from "@/components/pwa-install-manager"
 import { CatalogAnalytics } from "@/components/catalog-analytics"
 import { PageViewTracker } from "@/components/page-view-tracker"
 import { ScrollRevealController } from "@/components/scroll-reveal-controller"
+import { SESSION_PRESENT_HEADER } from "@/lib/auth/session-header"
 import { StoreProvider } from "@/lib/store"
 import { I18nProvider, type AppLocale } from "@/lib/i18n"
 import { MarketSignalsProvider } from "@/lib/market/context"
@@ -93,7 +94,8 @@ export default async function RootLayout({
 
   const preview = isRacingStudioPreview()
   const racingStudio = isRacingStudioEnabled()
-  const cookieStore = await cookies()
+  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()])
+  const initiallySignedIn = !preview && requestHeaders.get(SESSION_PRESENT_HEADER) === "1"
   const cookieLocale = cookieStore.get("trackdash.locale")?.value
   const hasLocaleCookie = cookieLocale === "en" || cookieLocale === "it"
   const initialLocale: AppLocale = cookieLocale === "it" ? "it" : "en"
@@ -122,7 +124,7 @@ export default async function RootLayout({
             <MarketSignalsProvider initialSignals={initialMarketSignals} readOnly={preview}>
               <I18nProvider initialLocale={initialLocale} pinPublicLocale={racingStudio}>
                 <I18nBootstrap initialLocale={initialLocale} hasLocaleCookie={hasLocaleCookie} pinPublicLocale={racingStudio}>
-                  <RacingStudioProvider value={{ enabled: racingStudio, preview }}>
+                  <RacingStudioProvider value={{ enabled: racingStudio, preview, initiallySignedIn }}>
                     <TooltipProvider>{children}</TooltipProvider>
                   </RacingStudioProvider>
                   {!preview && <PageViewTracker />}
