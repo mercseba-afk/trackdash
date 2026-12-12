@@ -32,7 +32,7 @@ for(const locale of ['it','en']) {
  const path=`${locale==='en'?'/en':''}/shop/11111111-1111-4111-8111-111111111111?offer=1`
  for(const mode of ['signup','login']) test(`${mode} ${locale}: real form preserves exact shop offer destination`,async()=>{
   const redirects=[],calls=[]
-  const values=mode==='signup'?['collector@example.invalid','collector','Italy','synthetic-password',false,false,false]:['collector@example.invalid','synthetic-password',false,false]
+  const values=mode==='signup'?['collector@example.invalid','collector','synthetic-password',false,false,false]:['collector@example.invalid','synthetic-password',false,false]
   let index=0
   const api=load('components/screens/auth-screen.tsx',{
    react:{useState:()=>[values[index++],()=>{}]},
@@ -52,6 +52,7 @@ for(const locale of ['it','en']) {
   const form=entry.type(entry.props)
   await form.props.onSubmit({preventDefault(){}})
   if(mode==='signup') {
+   assert.equal('country' in calls[0].options.data, false)
    const callback=new URL(calls[0].options.emailRedirectTo)
    assert.equal(callback.origin,'https://isolated.trackdash.invalid');assert.equal(callback.pathname,'/auth/callback')
    assert.equal(callback.searchParams.get('flow'),'signup');assert.equal(callback.searchParams.get('next'),path)
