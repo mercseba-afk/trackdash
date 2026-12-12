@@ -21,6 +21,9 @@ export function RacingShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const it = locale === "it"
   const href = (path: string) => localizePublicPath(path, locale)
+  const next = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname)}`
+  const loginHref = `/login${next}`
+  const signupHref = `/signup${next}`
   const lego = /^\/(?:en\/)?speed-champions(?:\/|$)/.test(pathname)
   const [navOpen, setNavOpen] = useState(false)
   const navTrigger = useRef<HTMLButtonElement>(null)
@@ -55,7 +58,7 @@ export function RacingShell({ children }: { children: React.ReactNode }) {
       {preview && <div className="racing-test-label">{it ? "ANTEPRIMA PRIVATA · DATI DI TEST" : "PRIVATE PREVIEW · TEST DATA"}</div>}
       <header className="racing-header">
         <div className="racing-wrap racing-header-row">
-          <Link href={href("/")} aria-label="TrackDash">
+          <Link href={href("/")} aria-label="TrackDash" className="racing-header-brand">
             <Image className="racing-logo" src="/racing-studio/logo.webp" width={170} height={45} alt="TrackDash" priority />
           </Link>
           <CatalogSelector onOpen={() => setNavOpen(false)} />
@@ -63,13 +66,18 @@ export function RacingShell({ children }: { children: React.ReactNode }) {
             {navItems.map(([path, label]) => <Link key={path} href={href(path)} aria-current={pathname === href(path) ? "page" : undefined} onClick={() => setNavOpen(false)}>{label}</Link>)}
             <div className="racing-mobile-account">
               <LanguageSwitch />
-              <Link href={user ? "/dashboard" : "/login"}>{user ? (it ? "Il tuo account" : "Your account") : (it ? "Accedi" : "Sign in")}</Link>
             </div>
           </nav>
           <div className="racing-account">
-            <LanguageSwitch />
-            <Link href={user ? "/dashboard" : "/login"}>{user ? (it ? "Il tuo account" : "Your account") : (it ? "Accedi" : "Sign in")}</Link>
-            {!user && <Link className="racing-button racing-button-small" href="/signup">{it ? "Registrati" : "Sign up"}</Link>}
+            <div className="racing-account-language"><LanguageSwitch /></div>
+            {user ? (
+              <Link className="racing-account-link" href="/dashboard">Account</Link>
+            ) : (
+              <>
+                <Link className="racing-account-link" href={loginHref}>{it ? "Accedi" : "Sign in"}</Link>
+                <Link className="racing-button racing-button-small racing-signup" href={signupHref}>{it ? "Registrati" : "Sign up"}</Link>
+              </>
+            )}
           </div>
           <button ref={navTrigger} type="button" className="racing-nav-toggle racing-chip" aria-label={it ? "Apri navigazione" : "Open navigation"} aria-expanded={navOpen} aria-controls="racing-navigation" onClick={() => setNavOpen(!navOpen)}><Menu size={20} aria-hidden="true" /></button>
         </div>

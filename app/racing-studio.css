@@ -28,6 +28,9 @@
 .racing-header-row { min-height: 74px; display: flex; align-items: center; gap: clamp(10px, 1.8vw, 25px); }
 .racing-logo { width: clamp(103px, 12vw, 157px); height: auto; object-fit: contain; }
 .racing-chip, .racing-segmented button { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; border-radius: 999px; border: 1px solid #b8c8df; background: #eaf0fb; color: #10264a; min-height: 42px; padding: .55rem .95rem; font-size: .84rem; font-weight: 700; cursor: pointer; box-shadow: 0 1px 3px #10264a12; }
+.racing-catalog-trigger { white-space: nowrap; }
+.racing-catalog-trigger > svg { flex-shrink: 0; }
+.racing-catalog-label-short { display: none; }
 .racing-chip:hover { background: #e5edff; }
 .racing-dots { width: 22px; height: 12px; border-radius: 8px; background: radial-gradient(circle at 5px 50%, #174bd1 4px, transparent 4.5px), radial-gradient(circle at 17px 50%, #c36c00 4px, transparent 4.5px); }
 .racing-catalog-menu { position: relative; --racing-line: #dce2ed; --racing-paper: #fbfcfe; --racing-gutter: 16px; }
@@ -144,8 +147,18 @@
   .racing-footer-grid > div:first-child { grid-column: 1/-1; }
 }
 @media(max-width: 640px) {
-  .racing-header-row { justify-content: space-between; }
-  .racing-account { display: none; }
+  .racing-header-row { gap: clamp(5px, 1.65vw, 12px); padding-inline: clamp(8px, 2.7vw, 16px); }
+  .racing-header-brand { flex: 0 0 auto; }
+  .racing-header-brand .racing-logo { width: clamp(72px, 23vw, 110px); }
+  .racing-header-row > .racing-catalog-menu { flex: 0 0 auto; }
+  .racing-account { gap: clamp(5px, 1.65vw, 12px); font-size: .75rem; }
+  .racing-account-language, .racing-catalog-trigger .racing-catalog-dots, .racing-catalog-label { display: none; }
+  .racing-catalog-label-short { display: inline; }
+  .racing-account-link { display: inline-flex; min-height: 44px; align-items: center; }
+  .racing-account .racing-signup { min-height: 44px; padding-inline: clamp(7px, 2vw, 12px); font-size: .75rem; }
+  .racing-header .racing-catalog-trigger { gap: 4px; padding-inline: clamp(6px, 1.8vw, 10px); font-size: .75rem; }
+  .racing-header .racing-catalog-trigger > svg { width: 12px; }
+  .racing-header .racing-nav-toggle { flex: 0 0 auto; width: clamp(34px, 10vw, 44px); padding-inline: 0; }
   .racing-mobile-account { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: .6rem; border-top: 1px solid var(--racing-line); }
   .racing-catalog-menu { position: static; }
   .racing-dropdown { width: auto; inset-inline: var(--racing-gutter); top: calc(100% + 2px); }
@@ -153,6 +166,14 @@
   .racing-dots { display: inline-block; }
   .app-catalog-selector .racing-chip { min-height: 40px; gap: .35rem; padding-inline: .65rem; font-size: .75rem; }
   .app-catalog-selector .racing-dots { width: 18px; }
+}
+@media(max-width: 359px) {
+  .racing-header-row { gap: 4px; }
+  .racing-header-brand .racing-logo { width: 64px; }
+  .racing-account { gap: 4px; }
+  .racing-account .racing-signup { padding-inline: 6px; }
+  .racing-header .racing-catalog-trigger { gap: 3px; padding-inline: 5px; font-size: .7rem; }
+  .racing-header .racing-catalog-trigger > svg { width: 10px; }
 }
 @media(max-width: 480px) {
   .racing-feature, .racing-feature.racing-wide, .racing-feature.racing-value-feature { grid-column: span 12; min-height: auto; }
