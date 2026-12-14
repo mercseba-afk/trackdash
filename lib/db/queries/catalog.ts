@@ -124,3 +124,10 @@ export async function catalogRevision() {
   `)
   return row?.revision ?? "empty"
 }
+
+/** Legacy stored slugs may include item numbers absent from public URLs. */
+export async function listMiniRouteNames() {
+  return db.select({ id: products.id, name: products.name }).from(products)
+    .where(eq(products.categoryId, COLLECTIBLE_VERTICALS.mini4wd.categoryId))
+    .orderBy(products.name).limit(500)
+}

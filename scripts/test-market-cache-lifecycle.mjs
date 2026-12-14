@@ -519,3 +519,26 @@ test("public catalog shares a cache per vertical and excludes hidden releases be
   assert.deepEqual(await request("mini4wd"), mini)
   assert.deepEqual(reads, ["mini4wd", "hotwheels", "mini4wd"])
 })
+
+test("public family alias loads only the matching family and retains release gates", async () => {
+  const reads = []
+  const load = loader({ now: BASE }, {
+    "next/cache": { unstable_cache },
+    "@/lib/db/queries/catalog": {
+      getProductBySlug: async () => null,
+      listMiniRouteNames: async () => [{ id: "sv", name: "Strato Vector" }],
+      getProductById: async id => {
+        reads.push(id)
+        return { id, releases: [{ catalogVisibility: "public" }, { catalogVisibility: "research_only" }] }
+      },
+    },
+    "./mappers": { mapProductRow: row => row },
+    "@/lib/seo/catalog-paths": { productPublicSlug: p => p.name.toLowerCase().replace(" ", "-") },
+  })
+  const { fetchCatalogProductByRouteKey } = load("lib/actions/catalog.ts")
+  assert.equal(await fetchCatalogProductByRouteKey("unknown"), null)
+  const family = await fetchCatalogProductByRouteKey("strato-vector")
+  assert.equal(family.id, "sv")
+  assert.equal(family.releases.length, 1)
+  assert.deepEqual(reads, ["sv"])
+})
