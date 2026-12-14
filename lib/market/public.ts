@@ -46,6 +46,25 @@ async function listSafeMarketContextEvidence(
   if (releaseIds && releaseIds.length === 0) return []
 
   const client = createAdminClient()
+  // Paginate the compact counts, never truncate the underlying evidence.
+  const result: SafeMarketContextEvidenceRow[] = []
+  const pageSize = 500
+  for (let offset = 0; ; offset += pageSize) {
+    let query = client.rpc("trackdash_context_counts_v1")
+    if (releaseIds?.length && releaseIds.length <= 50) query = query.in("releaseId", releaseIds)
+    const { data, error } = await query.order("releaseId").range(offset, offset + pageSize - 1)
+    if (error) {
+      // Compatibility with deployments that have not installed the SQL function yet.
+      if (error.code === "PGRST202" || error.code === "42883") break
+      throw new Error(`load market counts: ${error.message}`)
+    }
+    const rows = (data ?? []) as SafeMarketContextEvidenceRow[]
+    for (const { releaseId, evidenceCount } of rows) {
+      if (!releaseIds || releaseIds.includes(releaseId)) result.push({ releaseId, evidenceCount })
+    }
+    if (rows.length < pageSize) return result
+  }
+
   let candidateQuery = client
     .from("market_candidates")
     .select("resolved_release_id,possible_release_ids")

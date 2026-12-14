@@ -3,7 +3,7 @@ import "server-only"
 import { isRacingStudioPreview } from "@/lib/racing-studio"
 import { unstable_cache } from "next/cache"
 
-import { getProductById as getProductByIdQuery, getProductBySlug as getProductBySlugQuery, listProductsForVertical as listProductsForVerticalQuery, listProductsByIds as listProductsByIdsQuery } from "@/lib/db/queries/catalog"
+import { catalogRevision, getProductById as getProductByIdQuery, getProductBySlug as getProductBySlugQuery, listProductsForVertical as listProductsForVerticalQuery, listProductsByIds as listProductsByIdsQuery } from "@/lib/db/queries/catalog"
 import type { CollectibleVertical } from "@/lib/verticals"
 import { mapProductRow } from "./mappers"
 import { productPublicSlug } from "@/lib/seo/catalog-paths"
@@ -58,15 +58,30 @@ async function readPublicCatalogProducts(vertical: CollectibleVertical) {
 }
 
 // The mapped catalog contains only public data and serializable values.
-const readCachedPublicCatalogProducts = unstable_cache(
-  readPublicCatalogProducts,
-  ["trackdash-public-catalog-v1"],
+// Check a small revision at the existing cadence. Keep the full public
+// snapshot for an hour only while its revision and vertical match.
+const readRevision = unstable_cache(
+  async () => catalogRevision(),
+  ["trackdash-catalog-revision-v1"],
   { revalidate: 60 },
+)
+
+const readCachedPublicCatalogProducts = unstable_cache(
+  async (vertical: CollectibleVertical, _revision: string) => readPublicCatalogProducts(vertical),
+  ["trackdash-public-catalog-v2"],
+  { revalidate: 3600 },
 )
 
 export async function fetchCatalogProductsForVertical(vertical: CollectibleVertical) {
   if (isRacingStudioPreview()) return vertical === "mini4wd" ? (await import("@/lib/server/racing-preview-snapshot")).getRacingPreviewSnapshot().products : []
-  return readCachedPublicCatalogProducts(vertical)
+  let revision: string
+  try {
+    revision = await readRevision()
+  } catch (error) {
+    console.warn("Catalog revision unavailable, reading current public catalog", error)
+    return readPublicCatalogProducts(vertical)
+  }
+  return readCachedPublicCatalogProducts(vertical, revision)
 }
 
 export async function fetchCatalogProducts() {
