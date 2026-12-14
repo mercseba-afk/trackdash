@@ -459,7 +459,14 @@ test("optional reserve source failure preserves public map and release detail", 
     listCurrentObservedOffers: async () => [offer("a", 30, BASE)],
     listRecentRetailReserveOffers: async () => { throw Error("OPTIONAL_SOURCE_UNAVAILABLE") },
   }
-  const admin = { createAdminClient: () => ({ from: () => {
+  const admin = { createAdminClient: () => ({
+    rpc: (name) => {
+      assert.equal(name, "trackdash_context_counts_v1")
+      const query = { in: () => query, order: () => query,
+        range: async () => ({ data: [{ releaseId: "r", evidenceCount: 1113 }], error: null }) }
+      return query
+    },
+    from: () => {
     const query = { select: () => query, eq: () => query, in: () => query, not: () => query,
       then: (resolve) => Promise.resolve({ data: [], error: null }).then(resolve) }
     return query
@@ -467,6 +474,7 @@ test("optional reserve source failure preserves public map and release detail", 
   const load = loader(clock, { "@/lib/db/queries/market": queries, "@/lib/supabase/admin": admin })
   const api = load("lib/market/public.ts")
   const [map, detail] = await Promise.all([api.getPublicMarketSignalMap(["r"]), api.getPublicMarketSignalForRelease("r")])
+  assert.equal(map.r.marketContextEvidenceCount, 1113)
   assert.equal(map.r.representativeAskItemEUR, 30)
   assert.deepEqual(map.r, detail)
 })
@@ -478,10 +486,12 @@ test("public catalog shares a cache per vertical and excludes hidden releases be
     get: async (key) => entries.has(key) ? { value: entries.get(key), isStale: false } : null,
     set: async (key, value) => { entries.set(key, value) },
   }
+  let revision = "revision-1"
   const reads = []
   const load = loader({ now: BASE }, {
     "next/cache": { unstable_cache },
     "@/lib/db/queries/catalog": {
+      catalogRevision: async () => revision,
       listProductsForVertical: async (vertical) => {
         reads.push(vertical)
         const releases = [{ catalogVisibility: "public" }, { catalogVisibility: "research_only" }]
@@ -504,4 +514,8 @@ test("public catalog shares a cache per vertical and excludes hidden releases be
   assert.deepEqual(await request("mini4wd"), mini)
   assert.equal((await request("hotwheels"))[0].id, "hotwheels")
   assert.deepEqual(reads, ["mini4wd", "hotwheels"])
+  revision = "revision-2"
+  for (const key of entries.keys()) if (key.includes("trackdash-catalog-revision-v1")) entries.delete(key)
+  assert.deepEqual(await request("mini4wd"), mini)
+  assert.deepEqual(reads, ["mini4wd", "hotwheels", "mini4wd"])
 })

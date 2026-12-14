@@ -1,6 +1,6 @@
 import "server-only"
 
-import { eq, inArray } from "drizzle-orm"
+import { eq, inArray, sql } from "drizzle-orm"
 import type { InferSelectModel } from "drizzle-orm"
 import { db } from "../index"
 import { brands, categories, productReleases, products } from "../schema"
@@ -27,7 +27,7 @@ export async function listCategories() {
 // This high-frequency list feeds only the public Product mapper. Preserve
 // every mapped field, visibility gate, Release and provenance source; omit
 // duplicate editorial copy/joins and bookkeeping never consumed by that mapper.
-// No cache or TTL change: catalog publication stays visible on the next read.
+
 export const catalogListProjection = {
   columns: { categoryId: false, brandId: false, descriptionIt: false, createdAt: false },
   with: {
@@ -105,4 +105,22 @@ export async function getReleaseById(id: string) {
     where: eq(productReleases.id, id),
     with: { product: true, images: true, sources: true },
   })
+}
+
+/** Row versions catch edits, inserts and removals, including child-only edits
+ * without an updated_at change. Read under the same role as the catalog. */
+export async function catalogRevision() {
+  const [row] = await db.execute<{ revision: string | null }>(sql`
+    with versions as (
+      select 'category' kind, id, xmin::text rev from public.categories
+      union all select 'product', id, xmin::text from public.products
+      union all select 'release', id, xmin::text from public.product_releases
+      union all select 'image', id, xmin::text from public.product_images
+      union all select 'release_image', id, xmin::text from public.release_images
+      union all select 'source', id, xmin::text from public.release_sources
+    )
+    select md5(string_agg(kind || ':' || id::text || ':' || rev, ',' order by kind, id)) as revision
+    from versions
+  `)
+  return row?.revision ?? "empty"
 }
