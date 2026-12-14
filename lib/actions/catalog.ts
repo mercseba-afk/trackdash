@@ -3,7 +3,7 @@ import "server-only"
 import { isRacingStudioPreview } from "@/lib/racing-studio"
 import { unstable_cache } from "next/cache"
 
-import { catalogRevision, getProductById as getProductByIdQuery, getProductBySlug as getProductBySlugQuery, listProductsForVertical as listProductsForVerticalQuery, listProductsByIds as listProductsByIdsQuery } from "@/lib/db/queries/catalog"
+import { catalogRevision, listMiniRouteNames, getProductById as getProductByIdQuery, getProductBySlug as getProductBySlugQuery, listProductsForVertical as listProductsForVerticalQuery, listProductsByIds as listProductsByIdsQuery } from "@/lib/db/queries/catalog"
 import type { CollectibleVertical } from "@/lib/verticals"
 import { mapProductRow } from "./mappers"
 import { productPublicSlug } from "@/lib/seo/catalog-paths"
@@ -127,11 +127,7 @@ export async function fetchCatalogProductByRouteKey(routeKey: string) {
     return withProgressivePublicProjection(mapProductRow(publicRow))
   }
 
-  const rows = await listProductsForVerticalQuery("mini4wd", 500)
-  const match = rows.find((row) => productPublicSlug({ name: row.name }) === routeKey)
-  if (!match) return null
-
-  const publicRow = withPublicCatalogReleases(match)
-  if (publicRow.releases.length === 0) return null
-  return withProgressivePublicProjection(mapProductRow(publicRow))
+  const names = await listMiniRouteNames()
+  const match = names.find((row) => productPublicSlug({ name: row.name }) === routeKey)
+  return match ? fetchCatalogProductById(match.id) : null
 }
