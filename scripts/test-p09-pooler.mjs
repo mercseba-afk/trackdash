@@ -14,7 +14,15 @@ try{
  installNativeSchema(d)
  // Keep the exact additive P0.8 DDL installed throughout the Pooler test.
  d.sql(readFileSync('proposals/p08-ebay-erasure.sql','utf8'))
- const bundle=await build({entryPoints:['scripts/p09-pooler-fixture.mjs'],bundle:true,platform:'node',format:'esm',write:false,plugins:[{name:'server-only',setup(b){b.onResolve({filter:/^server-only$/},()=>({path:'empty',namespace:'local'}));b.onLoad({filter:/.*/,namespace:'local'},()=>({contents:''}))}}]})
+ const bundle=await build({entryPoints:['scripts/p09-pooler-fixture.mjs'],bundle:true,platform:'node',format:'esm',write:false,plugins:[{
+   // This network-isolated fixture measures real Postgres reads between
+   // mutations, without a Next request store. Exercise every read uncached.
+   // test-market-cache-lifecycle covers the actual Next cache separately.
+   name:'uncached-pooler',setup(b){
+     b.onResolve({filter:/^next\/cache$/},()=>({path:'cache',namespace:'pooler'}))
+     b.onLoad({filter:/.*/,namespace:'pooler'},()=>({contents:'export const unstable_cache = read => read'}))
+   }
+ },{name:'server-only',setup(b){b.onResolve({filter:/^server-only$/},()=>({path:'empty',namespace:'local'}));b.onLoad({filter:/.*/,namespace:'local'},()=>({contents:''}))}}]})
  mkdirSync('work',{recursive:true});writeFileSync('work/p09-fixture-bundle.mjs',bundle.outputFiles[0].text)
  docker(['cp',process.execPath,container+':'+nodePath]);docker(['cp','work/p09-fixture-bundle.mjs',container+':'+scriptPath])
  const output=docker(['exec','--env','DATABASE_URL=postgres://trackdash_app@127.0.0.1:5432/'+d.db,container,nodePath,scriptPath])
