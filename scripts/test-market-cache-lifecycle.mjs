@@ -542,3 +542,30 @@ test("public family alias loads only the matching family and retains release gat
   assert.equal(family.releases.length, 1)
   assert.deepEqual(reads, ["sv"])
 })
+
+test("public DB inputs: revisions, concurrent changes, outages and mutable dates", async () => {
+  const { revisionReader } = await import("../lib/db/queries/revision-reader.ts")
+  let token = "a", calls = 0, race = false
+  const get = revisionReader(async () => {
+    if (token === "offline") throw Error("offline")
+    return token
+  }, async () => {
+    if (race) token = "c"
+    return [{ checked: new Date(BASE), count: ++calls }]
+  })
+  const a = await get()
+  a[0].checked.setTime(0)
+  assert.equal((await get())[0].checked.getTime(), BASE)
+  assert.equal(calls, 1)
+  token = "b"
+  race = true
+  assert.equal((await get())[0].count, 2)
+  race = false
+  assert.equal((await get())[0].count, 3)
+  assert.equal((await get())[0].count, 3)
+  token = "offline"
+  assert.equal((await get())[0].count, 4)
+  assert.equal((await get())[0].count, 5)
+  token = "d"
+  assert.equal((await get())[0].count, 6)
+})
