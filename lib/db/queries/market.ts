@@ -1,6 +1,7 @@
 import "server-only"
 
-import { and, eq, inArray, gte, lte } from "drizzle-orm"
+import { revisionReader } from "./revision-reader"
+import { sql, and, eq, inArray, gte, lte } from "drizzle-orm"
 import { classifyOfferOrigin } from "@/lib/market/offer-origin"
 import type { RecentRetailReserveOffer } from "@/lib/market/recent-retail-reserve"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -151,6 +152,52 @@ export async function getMarketSignalForRelease(
   })
 }
 
+
+// Only reuse public DB inputs. Private enrichment and the time-sensitive
+// projection run on every refresh, including on an unchanged revision.
+const readAllSignals = revisionReader(async () => {
+  const [row] = await db.execute<{ revision: string | null }>(sql`
+    select md5(string_agg(id::text || ':' || xmin::text, ',' order by id)) as revision
+    from public.market_release_signals where condition = ${COLLECTOR_VALUE_CONDITION}
+  `)
+  return row?.revision
+}, async () => db.query.marketReleaseSignals.findMany({
+  where: eq(marketReleaseSignals.condition, COLLECTOR_VALUE_CONDITION),
+}))
+
+function selectOffers(where: ReturnType<typeof and>) {
+  return db
+    .select({
+      candidateId: marketOfferStates.candidateId,
+      releaseId: marketOfferStates.releaseId,
+      sourceId: marketOfferStates.sourceId,
+      channel: marketOfferStates.channel,
+      itemPriceEUR: marketOfferStates.itemPriceEUR,
+      shippingEUR: marketOfferStates.shippingEUR,
+      effectiveCostEUR: marketOfferStates.effectiveCostEUR,
+      costBasis: marketOfferStates.costBasis,
+      lastCheckedAt: marketOfferStates.lastCheckedAt,
+      sourceMarketRegion: priceSources.marketRegion,
+      sourceSlug: priceSources.slug,
+    })
+    .from(marketOfferStates)
+    .leftJoin(priceSources, eq(priceSources.id, marketOfferStates.sourceId))
+    .where(where)
+}
+
+const readAllOffers = revisionReader(async () => {
+  const [row] = await db.execute<{ revision: string | null }>(sql`
+    select md5(string_agg(o.id::text || ':' || o.xmin::text || ':' ||
+      coalesce(s.xmin::text, '-'), ',' order by o.id)) as revision
+    from public.market_offer_states o left join public.price_sources s on s.id = o.source_id
+    where o.condition = ${COLLECTOR_VALUE_CONDITION} and o.availability in ('in_stock','low_stock')
+  `)
+  return row?.revision
+}, async () => selectOffers(and(
+  eq(marketOfferStates.condition, COLLECTOR_VALUE_CONDITION),
+  inArray(marketOfferStates.availability, ["in_stock", "low_stock"]),
+)))
+
 // Public app surfaces need the same R3 rows as the Release page. Keep this query
 // centralized so Scanner/Dashboard/Collection/Wishlist/Market cannot drift back
 // to a separate pricing engine. With no ids supplied it returns every current
@@ -161,6 +208,7 @@ export async function listMarketSignals(
 ) {
   if (releaseIds && releaseIds.length === 0) return []
 
+  if (!releaseIds && condition === COLLECTOR_VALUE_CONDITION) return readAllSignals()
   return db.query.marketReleaseSignals.findMany({
     where: releaseIds
       ? and(
@@ -189,23 +237,9 @@ export async function listCurrentObservedOffers(
         inArray(marketOfferStates.availability, ["in_stock", "low_stock"]),
       )
 
-  const offers = await db
-    .select({
-      candidateId: marketOfferStates.candidateId,
-      releaseId: marketOfferStates.releaseId,
-      sourceId: marketOfferStates.sourceId,
-      channel: marketOfferStates.channel,
-      itemPriceEUR: marketOfferStates.itemPriceEUR,
-      shippingEUR: marketOfferStates.shippingEUR,
-      effectiveCostEUR: marketOfferStates.effectiveCostEUR,
-      costBasis: marketOfferStates.costBasis,
-      lastCheckedAt: marketOfferStates.lastCheckedAt,
-      sourceMarketRegion: priceSources.marketRegion,
-      sourceSlug: priceSources.slug,
-    })
-    .from(marketOfferStates)
-    .leftJoin(priceSources, eq(priceSources.id, marketOfferStates.sourceId))
-    .where(where)
+  const offers = !releaseIds && condition === COLLECTOR_VALUE_CONDITION
+    ? await readAllOffers()
+    : await selectOffers(where)
 
   // market_candidates is private (no public read privileges). Never join it
   // with the public Drizzle connection: a permission error otherwise blanks
