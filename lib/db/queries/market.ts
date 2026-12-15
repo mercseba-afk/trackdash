@@ -55,14 +55,14 @@ export async function listRecentRetailReserveOffers(releaseIds?: string[]): Prom
     const ids = [...new Set(rows.map((row) => row.candidate_id))]
     for (let offset = 0; offset < ids.length; offset += 200) {
       const { data, error } = await admin.from("market_candidates")
-        .select("id,resolved_release_id,decision,condition,is_complete,is_lot,match_confidence,needs_revalidation,raw_payload")
+        .select("id,resolved_release_id,decision,condition,is_complete,is_lot,match_confidence,needs_revalidation,origin_country:raw_payload->itemLocationCountry")
         .in("id", ids.slice(offset, offset + 200))
       if (error) throw error
       for (const c of data ?? []) {
         if (c.decision !== "accepted" || c.needs_revalidation === true || c.condition !== COLLECTOR_VALUE_CONDITION ||
           c.is_complete !== true || c.is_lot !== false ||
           !["exact", "strong"].includes(c.match_confidence) || !c.resolved_release_id) continue
-        const country = c.raw_payload?.itemLocationCountry
+        const country = c.origin_country
         exact.set(c.id, { releaseId: c.resolved_release_id,
           country: typeof country === "string" && /^[A-Z]{2}$/.test(country) ? country : null })
       }
@@ -225,13 +225,11 @@ export async function listCurrentObservedOffers(
     for (let offset = 0; offset < ids.length; offset += 200) {
       const { data, error } = await admin
         .from("market_candidates")
-        .select("id,raw_payload,source_record_key,external_listing_id,seller_fingerprint,decision,condition,is_lot,is_complete,resolved_release_id")
+        .select("id,origin_country:raw_payload->itemLocationCountry,source_record_key,external_listing_id,seller_fingerprint,decision,condition,is_lot,is_complete,resolved_release_id")
         .in("id", ids.slice(offset, offset + 200))
       if (error) throw error
       for (const row of data ?? []) {
-        const payload = row.raw_payload
-        const country = payload && typeof payload === "object" && !Array.isArray(payload)
-          ? (payload as Record<string, unknown>).itemLocationCountry : null
+        const country = row.origin_country
         const knownCountry = typeof country === "string" && /^[A-Z]{2}$/.test(country) ? country : null
         // eBay may store v1|123456789012|0 and legacy 123456789012 for
         // the SAME listing. Normalize its numeric item ID before deduping.
