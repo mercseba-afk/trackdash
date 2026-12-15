@@ -187,10 +187,14 @@ function selectOffers(where: ReturnType<typeof and>) {
 
 const readAllOffers = revisionReader(async () => {
   const [row] = await db.execute<{ revision: string | null }>(sql`
-    select md5(string_agg(o.id::text || ':' || o.xmin::text || ':' ||
-      coalesce(s.xmin::text, '-'), ',' order by o.id)) as revision
-    from public.market_offer_states o left join public.price_sources s on s.id = o.source_id
-    where o.condition = ${COLLECTOR_VALUE_CONDITION} and o.availability in ('in_stock','low_stock')
+    select md5(string_agg(fingerprint, ',' order by fingerprint)) as revision
+    from (
+      select md5(jsonb_build_array(o.candidate_id, o.release_id, o.source_id, o.channel,
+        o.item_price_eur, o.shipping_eur, o.effective_cost_eur, o.cost_basis,
+        o.last_checked_at, s.market_region, s.slug)::text) as fingerprint
+      from public.market_offer_states o left join public.price_sources s on s.id = o.source_id
+      where o.condition = ${COLLECTOR_VALUE_CONDITION} and o.availability in ('in_stock','low_stock')
+    ) visible_offers
   `)
   return row?.revision
 }, async () => selectOffers(and(
