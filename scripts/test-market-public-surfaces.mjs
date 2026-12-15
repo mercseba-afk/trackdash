@@ -564,3 +564,9 @@ if (errors.length > 0) {
 
 console.log(`Public R3 market surfaces: ${publicSurfaces.length}/${publicSurfaces.length} clean`)
 console.log("Collector UI clearly separates active asking prices from completed-sale references.")
+
+ // Both public offer paths need only the country from the private candidate payload.
+const countryReads = marketQueries.match(/\.select\("[^"\n]*origin_country:raw_payload->itemLocationCountry[^"\n]*"\)/g) ?? []
+if (countryReads.length !== 2 || countryReads.some(read => /[,"]raw_payload[,"]/.test(read))) {
+  throw new Error("Offer queries must project only the country from raw_payload")
+}
