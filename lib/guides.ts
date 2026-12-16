@@ -6,6 +6,182 @@ export type Guide = { slug: string; published: string; image: string; imageCredi
 // not page views or deployments. No scheduler or database reads are required.
 export const guides: Guide[] = [
 {
+  "slug": "mini-4wd-codice-item-telaio",
+  "published": "2026-12-16",
+  "image": "/guide/images/mini-4wd-codice-item-telaio.svg",
+  "imageCredit": "TrackDash",
+  "relatedPath": "/catalog",
+  "relatedLabel": "Mini 4WD",
+  "sourceLinks": [
+    {
+      "url": "https://www.tamiya.com/japan/products/18107/index.html",
+      "label": "Tamiya · #18107"
+    },
+    {
+      "url": "https://www.tamiya.com/japan/products/18630/index.html",
+      "label": "Tamiya · #18630"
+    }
+  ],
+  "it": {
+    "title": "Come riconoscere una Mini 4WD Tamiya dal codice e dal telaio",
+    "category": "Mini 4WD",
+    "description": "Dove leggere il codice ITEM, cosa fotografare senza scatola e come distinguere cinque Mini 4WD, dalla Hornet Jr. alla Shooting Star.",
+    "imageAlt": "Due codici della Shooting Star a confronto, #18019 Type 3 e #18630 MS",
+    "answer": "Hai trovato una Shooting Star a 20 euro e vuoi capire se è quella del 1989? Chiedi due foto, una del lato corto della scatola e una del fondo della macchina. Se leggi ITEM 18630 e vedi un motore centrale, stai guardando la versione PRO con telaio MS.",
+    "sections": [
+      {
+        "title": "Dove si trova il codice ITEM?",
+        "paragraphs": [
+          "Gira la scatola e cerca la dicitura ITEM seguita da cinque cifre, di solito su un lato vicino al nome del kit. Copia tutte le cifre. Il numero lungo sotto il codice a barre è un altro identificativo. Anche il 3 di Dash-3 indica il numero del modello della serie, non il codice del kit."
+        ]
+      },
+      {
+        "title": "Se hai soltanto la macchina",
+        "paragraphs": [
+          "Appoggiala capovolta su un panno e fotografa il fondo. Cerca una sigla stampata nella plastica. Se manca o è illeggibile, guarda dove si trova il motore e confronta la forma del vano batterie e dei paraurti con le foto della scheda.",
+          "Sulla Shooting Star PRO #18630 il motore è al centro e il telaio MS si divide in tre parti. La #18019 del 1989 usa un Type 3 con motore posteriore. Questa differenza si vede anche se gli adesivi sono spariti."
+        ]
+      },
+      {
+        "title": "Stesso nome, codici diversi",
+        "paragraphs": [
+          "Hornet Jr. La #18002 monta il Type 1. Sulla nuova #18107 trovi il VZ. Se la scatola dice 18002 e sotto la macchina leggi VZ, chiedi se il proprietario ha sostituito il telaio.",
+          "Burning Sun. Per la Dash-2 #18026 del 1990 cerca un Type 3. Se il venditore parla di motore anteriore, chiedi una foto del fondo prima di attribuirle quel codice."
+        ]
+      },
+      {
+        "title": "Quando anche il codice coincide",
+        "paragraphs": [
+          "Emperor. La Dash-1 #18012 del 1988 e la riedizione del 2007 condividono il codice e il tipo di telaio. Anche per l’Avante Jr. #18014 trovi il Type 2 sia sul modello storico sia sulla riedizione del 2024.",
+          "Fotografa i lati della confezione, le istruzioni e le scritte stampate sulla plastica. Una data di copyright può riferirsi al disegno originale. Se mancano riscontri sulla tiratura, lascia l’anno da confermare."
+        ]
+      },
+      {
+        "title": "Quanto vale la tua Mini 4WD?",
+        "paragraphs": [
+          "Cerca il codice nel catalogo e apri la scheda che corrisponde al telaio. Confronta esemplari della stessa edizione e nelle stesse condizioni. Un annuncio da 20 euro per una PRO montata dice poco sul valore di una scatola sigillata del 1989. Per sapere quanto ha pagato un acquirente, controlla le vendite concluse."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "How to identify a Tamiya Mini 4WD by item number and chassis",
+    "category": "Mini 4WD",
+    "description": "Find the ITEM number, identify a loose car and compare five Tamiya Mini 4WD models, from the Hornet Jr. to the Shooting Star.",
+    "imageAlt": "Shooting Star item numbers compared, #18019 Type 3 and #18630 MS",
+    "answer": "Could a €20 Shooting Star be the 1989 kit? Ask for photos of the box end and the underside of the car. ITEM 18630 and a central motor point to the PRO edition with an MS chassis.",
+    "sections": [
+      {
+        "title": "Where is the ITEM number?",
+        "paragraphs": [
+          "Check the side panels of the box near the kit name for ITEM followed by five digits. Copy all five. The longer number under the barcode is a separate identifier. The 3 in Dash-3 simply identifies the model in the series."
+        ]
+      },
+      {
+        "title": "Identifying a loose car",
+        "paragraphs": [
+          "Rest the car upside down on a cloth and look for a chassis marking moulded into the plastic. If it is illegible, compare the motor position, battery compartment and bumpers with reference photos.",
+          "The #18630 Shooting Star PRO has a central motor and a three-piece MS chassis. The 1989 #18019 uses a rear-motor Type 3. You can tell these apart even with the stickers missing."
+        ]
+      },
+      {
+        "title": "Same name, different kits",
+        "paragraphs": [
+          "Hornet Jr. The #18002 uses a Type 1 and the new #18107 uses a VZ. If the box reads 18002 but the chassis says VZ, ask whether the owner swapped it.",
+          "Burning Sun. Look for a Type 3 on the 1990 Dash-2 #18026. If the seller mentions a front motor, request an underside photo before assigning that number."
+        ]
+      },
+      {
+        "title": "What if the numbers match?",
+        "paragraphs": [
+          "The 1988 Dash-1 Emperor #18012 and the 2007 reissue share their item number and chassis type. Both the early Avante Jr. #18014 and its 2024 reissue use a Type 2.",
+          "Photograph the box sides, instructions and moulded markings. A copyright date may refer to the original artwork. Leave the production year open if you cannot establish the production run."
+        ]
+      },
+      {
+        "title": "How much is it worth?",
+        "paragraphs": [
+          "Search the catalog for the number and match the chassis. Compare the same edition in similar condition. A €20 asking price for a built PRO tells you little about a sealed 1989 kit. Check completed sales to see what buyers actually paid."
+        ]
+      }
+    ]
+  }
+},
+{
+  "slug": "brocken-gigant-godzilla-95731-black-premium-95512",
+  "published": "2026-12-16",
+  "image": "/guide/images/brocken-gigant-godzilla-95731-black-premium-95512.svg",
+  "imageCredit": "TrackDash",
+  "relatedPath": "/catalog/brocken-gigant",
+  "relatedLabel": "Brocken Gigant",
+  "sourceLinks": [
+    {
+      "url": "https://www.tamiya.com/japan/products/95731/index.html",
+      "label": "Tamiya · #95731"
+    },
+    {
+      "url": "https://www.tamiya.com/japan/products/95512/index.html",
+      "label": "Tamiya · #95512"
+    }
+  ],
+  "it": {
+    "title": "Brocken Gigant Godzilla #95731 o Black Premium?",
+    "description": "Due Mini 4WD nere su telaio FM-A. Ecco cosa guardare nella foto di un annuncio per riconoscere la Godzilla Minus Zero.",
+    "answer": "La prima foto che chiederei al venditore è quella del fondo. La Brocken Gigant Godzilla Minus Zero #95731 ha il telaio nero. La Black Premium #95512 lo ha bianco. Se il modello è montato, controlla anche le ruote e il codice sulla scatola prima di identificarlo.",
+    "category": "Mini 4WD",
+    "imageAlt": "Colori dei cerchi e delle gomme della Godzilla e della Black Premium",
+    "sections": [
+      {
+        "title": "Tre indizi per la Godzilla",
+        "paragraphs": [
+          "Nella configurazione di scatola la #95731 abbina cerchi a spirale verde fluorescente, gomme Super Hard a basso profilo e grafiche dedicate al film. Il rapporto di trasmissione è 3,5:1. Sulla Black Premium trovi invece cerchi argento scuro e pneumatici rossi. Entrambe hanno il motore anteriore.",
+          "Su una Mini usata basta cambiare le ruote per rendere ingannevole una foto. Se la scatola riporta 95512 e i cerchi sono verdi, chiedi se il venditore ha conservato i componenti originali."
+        ]
+      },
+      {
+        "title": "Perché si leggono due date di uscita?",
+        "paragraphs": [
+          "Tamiya indica una vendita anticipata in Giappone dal 3 novembre 2026 nei cinema aderenti e nei Godzilla Store. La distribuzione generale era indicata per il 7 novembre circa. Le due date, da sole, non dimostrano l’esistenza di due varianti."
+        ]
+      },
+      {
+        "title": "Quanto vale un esemplare sigillato?",
+        "paragraphs": [
+          "Il listino giapponese al lancio era di 1.760 yen, imposte incluse. Per stimare il valore in euro cerca vendite concluse del codice 95731 in condizioni equivalenti. Se trovi solo offerte attive, annota il prezzo con la spedizione e tienilo separato da quanto è stato effettivamente pagato."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "Brocken Gigant Godzilla #95731 or Black Premium?",
+    "description": "Two dark FM-A cars, two different kits. Here is how to spot the Godzilla Minus Zero edition in a listing.",
+    "answer": "Ask for an underside photo first. The Godzilla Minus Zero #95731 has a black chassis. The Black Premium #95512 has a white one. On a built car, check the wheels and the box number before settling on an identification.",
+    "category": "Mini 4WD",
+    "imageAlt": "Wheel and tyre colours on the Godzilla and Black Premium",
+    "sections": [
+      {
+        "title": "Three clues to the Godzilla kit",
+        "paragraphs": [
+          "As supplied, #95731 pairs fluorescent green spiral wheels with low-profile Super Hard tyres and film graphics. Its gear ratio is 3.5:1. The Black Premium comes with dark silver wheels and red tyres. Both have a front motor.",
+          "A wheel swap can make a used car look convincing in a single photo. If the box says 95512 but the wheels are green, ask whether the seller kept the original parts."
+        ]
+      },
+      {
+        "title": "Why are there two release dates?",
+        "paragraphs": [
+          "Tamiya lists early sales at participating Japanese cinemas and Godzilla Stores from 3 November 2026. General distribution was scheduled for around 7 November. Those two dates alone do not establish two separate editions."
+        ]
+      },
+      {
+        "title": "What is a sealed kit worth?",
+        "paragraphs": [
+          "The Japanese launch price was ¥1,760 including tax. For a value in euros, compare completed sales of sealed #95731 kits. If only active listings are available, record the asking price with shipping separately from verified sale prices."
+        ]
+      }
+    ]
+  }
+},
+{
   "slug": "tamiya-hornet-jr-vz-18107-uscita",
   "published": "2026-12-10",
   "image": "/guide/images/hornet-18107-racing.jpg",
