@@ -44,6 +44,7 @@ export default async function CatalogPage({
 }: {
   searchParams: Promise<{ q?: string | string[] }>
 }) {
+  const it = (await requestLocale()) === "it"
   const params = await searchParams
   const initialQuery = Array.isArray(params.q) ? params.q[0] ?? "" : params.q ?? ""
   let products: Product[] = []
@@ -58,6 +59,9 @@ export default async function CatalogPage({
     <PublicShell>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-8 md:px-6 lg:px-8">
         <CatalogAreaNav />
+        <a className="self-start text-sm font-semibold text-primary underline underline-offset-4" href={it ? "/catalog/mini-4wd-list" : "/en/catalog/mini-4wd-list"}>
+          {it ? "Lista Mini 4WD per codice e telaio" : "Mini 4WD models list by item number and chassis"}
+        </a>
         <CatalogScreen products={products} initialQuery={initialQuery} />
       </div>
     </PublicShell>
