@@ -110,7 +110,7 @@ export const guides: Guide[] = [
 {
   "slug": "brocken-gigant-godzilla-95731-black-premium-95512",
   "published": "2026-12-16",
-  "image": "/guide/images/brocken-gigant-godzilla-95731-black-premium-95512.svg",
+  "image": "/guide/images/brocken-gigant-godzilla-95731-black-premium-95512.webp",
   "imageCredit": "TrackDash",
   "relatedPath": "/catalog/brocken-gigant",
   "relatedLabel": "Brocken Gigant",
@@ -129,7 +129,7 @@ export const guides: Guide[] = [
     "description": "Due Mini 4WD nere su telaio FM-A. Ecco cosa guardare nella foto di un annuncio per riconoscere la Godzilla Minus Zero.",
     "answer": "La prima foto che chiederei al venditore è quella del fondo. La Brocken Gigant Godzilla Minus Zero #95731 ha il telaio nero. La Black Premium #95512 lo ha bianco. Se il modello è montato, controlla anche le ruote e il codice sulla scatola prima di identificarlo.",
     "category": "Mini 4WD",
-    "imageAlt": "Colori dei cerchi e delle gomme della Godzilla e della Black Premium",
+    "imageAlt": "Illustrazione delle Brocken Gigant Godzilla #95731 e Black Premium #95512",
     "sections": [
       {
         "title": "Tre indizi per la Godzilla",
@@ -157,7 +157,7 @@ export const guides: Guide[] = [
     "description": "Two dark FM-A cars, two different kits. Here is how to spot the Godzilla Minus Zero edition in a listing.",
     "answer": "Ask for an underside photo first. The Godzilla Minus Zero #95731 has a black chassis. The Black Premium #95512 has a white one. On a built car, check the wheels and the box number before settling on an identification.",
     "category": "Mini 4WD",
-    "imageAlt": "Wheel and tyre colours on the Godzilla and Black Premium",
+    "imageAlt": "Illustration of the Brocken Gigant Godzilla #95731 and Black Premium #95512",
     "sections": [
       {
         "title": "Three clues to the Godzilla kit",
