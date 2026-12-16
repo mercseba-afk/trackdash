@@ -173,4 +173,81 @@ const speedChampionsFenomenoGuide: Guide = {
   }
 }
 
-export const speedChampionsGuides = [speedChampionsFenomenoGuide, speedChampionsF40Guide, speedChampionsCollectingGuide]
+export const speedChampionsSauberGuide: Guide = {
+  "slug": "lego-77247-kick-sauber-c44-usata",
+  "published": "2026-12-16",
+  "image": "/guide/images/lego-77247-kick-sauber-c44-usata.svg",
+  "imageCredit": "TrackDash",
+  "relatedPath": "/speed-champions/catalog/77247",
+  "relatedLabel": "KICK Sauber C44 #77247",
+  "sourceLinks": [
+    {
+      "url": "https://www.lego.com/it-it/product/kick-sauber-f1-team-c44-race-car-77247",
+      "label": "LEGO · #77247"
+    },
+    {
+      "url": "https://www.lego.com/it-it/service/building-instructions/77247",
+      "label": "LEGO · #77247 PDF"
+    }
+  ],
+  "it": {
+    "title": "LEGO 77247 KICK Sauber C44: cosa controllare prima di comprarla usata",
+    "description": "Le tre foto da chiedere al venditore per verificare pilota, pneumatici, adesivi e ala posteriore della monoposto Speed Champions.",
+    "answer": "Il codice LEGO 77247 identifica la KICK Sauber F1 Team C44 della serie Speed Champions. La monoposto riproduce la vettura del 2024, mentre il set è uscito nel 2025. LEGO indica 259 pezzi, una minifigure e un’età consigliata di 10 anni in su.",
+    "category": "LEGO Speed Champions",
+    "imageAlt": "Schema della monoposto e dei tre punti da fotografare",
+    "sections": [
+      {
+        "title": "Le tre foto che chiederei prima di pagare",
+        "paragraphs": [
+          "1. Abitacolo aperto, pilota accanto alla vettura. Controlla la tuta KICK Sauber e il casco con aletta. Nelle foto dall’alto il casco può coprire il busto e rendere difficile riconoscere un pilota sostituito.",
+          "2. Vista posteriore all’altezza delle ruote. Confronta la larghezza delle gomme anteriori e posteriori. Quelle dietro sono più larghe. Cerca la stampa Pirelli e verifica che gli elementi dell’ala siano presenti.",
+          "3. Entrambe le fiancate in luce naturale. Guarda se gli adesivi degli sponsor sono presenti, sollevati sui bordi o applicati storti. Chiedi se sono rimasti sul foglio quando la carrozzeria è priva di grafiche."
+        ]
+      },
+      {
+        "title": "Come controllare i pezzi anche senza manuale",
+        "paragraphs": [
+          "Scarica le istruzioni LEGO del 77247 e confronta le ultime fasi del montaggio con le foto. Per un set smontato usa l’inventario dei componenti. Il peso del sacchetto da solo non ti dirà se manca il casco."
+        ]
+      },
+      {
+        "title": "Quanto spazio serve in vetrina?",
+        "paragraphs": [
+          "Il modello misura circa 20 × 7 × 4 cm. Lascia un po’ di spazio dietro l’ala. Per decidere il prezzo confronta set montati completi con altri esemplari completi, separando quelli senza pilota o senza scatola."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "LEGO 77247 KICK Sauber C44: a used set checklist",
+    "description": "Which photos to request when checking the driver, tyres, sponsor decals and rear wing on a second-hand Speed Champions car.",
+    "answer": "LEGO 77247 is the KICK Sauber F1 Team C44 in the Speed Champions range. It depicts the 2024 race car and was released as a LEGO set in 2025. LEGO lists 259 pieces, one driver minifigure and an age recommendation of 10+.",
+    "category": "LEGO Speed Champions",
+    "imageAlt": "Single-seater diagram with three photo checks",
+    "sections": [
+      {
+        "title": "Three photos to request before paying",
+        "paragraphs": [
+          "1. The open cockpit with the driver beside the car. Look for the KICK Sauber race suit and the winged helmet. An overhead shot of a seated driver can hide a replacement torso.",
+          "2. A rear view at wheel height. Compare the front and rear tyres. The rear pair should be wider. Look for Pirelli printing and check the elements that make up the rear wing.",
+          "3. Both sides in daylight. Check for missing sponsor stickers, lifting corners and crooked placement. If the car is bare, ask whether the unused stickers are still on their sheet."
+        ]
+      },
+      {
+        "title": "How to check parts without a paper manual",
+        "paragraphs": [
+          "Download the official 77247 instructions and compare the final assembly steps with the photos. For a disassembled set, use the parts inventory. Weighing a bag will not tell you whether the helmet is missing."
+        ]
+      },
+      {
+        "title": "How much shelf space does it need?",
+        "paragraphs": [
+          "The finished car measures roughly 20 × 7 × 4 cm. Leave clearance behind the rear wing. When comparing prices, group complete built sets together and separate listings missing the driver or box."
+        ]
+      }
+    ]
+  }
+}
+
+export const speedChampionsGuides = [speedChampionsSauberGuide, speedChampionsFenomenoGuide, speedChampionsF40Guide, speedChampionsCollectingGuide]
