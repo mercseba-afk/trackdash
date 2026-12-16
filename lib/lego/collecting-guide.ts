@@ -176,7 +176,7 @@ const speedChampionsFenomenoGuide: Guide = {
 export const speedChampionsSauberGuide: Guide = {
   "slug": "lego-77247-kick-sauber-c44-usata",
   "published": "2026-12-16",
-  "image": "/guide/images/lego-77247-kick-sauber-c44-usata.svg",
+  "image": "/guide/images/lego-77247-kick-sauber-c44-usata.webp",
   "imageCredit": "TrackDash",
   "relatedPath": "/speed-champions/catalog/77247",
   "relatedLabel": "KICK Sauber C44 #77247",
@@ -195,7 +195,7 @@ export const speedChampionsSauberGuide: Guide = {
     "description": "Le tre foto da chiedere al venditore per verificare pilota, pneumatici, adesivi e ala posteriore della monoposto Speed Champions.",
     "answer": "Il codice LEGO 77247 identifica la KICK Sauber F1 Team C44 della serie Speed Champions. La monoposto riproduce la vettura del 2024, mentre il set è uscito nel 2025. LEGO indica 259 pezzi, una minifigure e un’età consigliata di 10 anni in su.",
     "category": "LEGO Speed Champions",
-    "imageAlt": "Schema della monoposto e dei tre punti da fotografare",
+    "imageAlt": "Illustrazione della KICK Sauber C44 #77247 con il pilota",
     "sections": [
       {
         "title": "Le tre foto che chiederei prima di pagare",
@@ -224,7 +224,7 @@ export const speedChampionsSauberGuide: Guide = {
     "description": "Which photos to request when checking the driver, tyres, sponsor decals and rear wing on a second-hand Speed Champions car.",
     "answer": "LEGO 77247 is the KICK Sauber F1 Team C44 in the Speed Champions range. It depicts the 2024 race car and was released as a LEGO set in 2025. LEGO lists 259 pieces, one driver minifigure and an age recommendation of 10+.",
     "category": "LEGO Speed Champions",
-    "imageAlt": "Single-seater diagram with three photo checks",
+    "imageAlt": "Illustration of the KICK Sauber C44 #77247 with its driver",
     "sections": [
       {
         "title": "Three photos to request before paying",
