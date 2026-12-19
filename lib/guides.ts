@@ -1,5 +1,5 @@
 export type GuideLocale = "it" | "en"
-type GuideText = { title: string; metaTitle?: string; cta?: string; description: string; category: string; answer: string; sections: { title: string; paragraphs: string[]; image?: { src: string; alt: string; caption: string } }[]; imageAlt: string }
+type GuideText = { title: string; metaTitle?: string; cta?: string; description: string; category: string; answer: string; sections: { title: string; paragraphs: string[]; image?: { src: string; alt: string; caption: string }; link?: { path: string; label: string } }[]; imageAlt: string }
 export type Guide = { slug: string; published: string; image: string; imageCredit?: string; sourceLinks: { label: string; url: string }[]; relatedPath: string; relatedLabel: string; it: GuideText; en: GuideText }
 
 // Only reviewed, approved articles belong here. Dates describe editorial changes,
@@ -25,26 +25,33 @@ export const guides: Guide[] = [
   "it": {
     "title": "Quanto vale una Mini 4WD sigillata? Come capire se il prezzo è giusto",
     "metaTitle": "Quanto vale una Mini 4WD sigillata? | TrackDash",
-    "description": "Controlla l’edizione Tamiya, verifica le condizioni del kit e confronta vendite concluse, annunci attivi e costi di spedizione.",
+    "description": "Hai trovato una Mini 4WD online? Impara a leggere il codice sulla scatola, verificare se il kit è sigillato e confrontare il prezzo su TrackDash.",
     "category": "Mini 4WD",
-    "answer": "Prima di fare un’offerta, confronta il totale che pagheresti con le vendite concluse della stessa edizione, in condizioni simili. Gli annunci attivi e i negozi con il kit disponibile ti aiutano a capire quali alternative hai oggi.",
+    "answer": "Hai trovato una Mini 4WD online e vuoi capire se il prezzo è giusto? Parti dalle foto dell’annuncio. Individua l’edizione, verifica lo stato della scatola e poi confronta il prezzo con quello di altri kit uguali.",
     "sections": [
       {
-        "title": "Identifica la release.",
+        "title": "Parti dalle foto della scatola",
         "paragraphs": [
-          "Chiedi una foto del codice ITEM sulla scatola. Se il codice ricorre in più edizioni, confronta anche grafica, telaio indicato e dettagli della confezione. Per esempio, Tamiya identifica la Dash-1 Emperor Premium con il codice 18069 e il telaio Super-II."
+          "Scorri le foto dell’annuncio e cerca sul lato della scatola la scritta ITEM seguita da cinque cifre. Se il codice è sfocato o manca la foto, scrivi al venditore dalla chat dell’annuncio e chiedi un primo piano del lato con il codice e del fronte della confezione.",
+          "Su TrackDash puoi cercare il codice ITEM nel catalogo. Nello Scanner puoi anche digitare le cifre sotto il codice a barre che vedi nella foto. Se hai la scatola davanti, puoi inquadrare il barcode con la fotocamera. Se compaiono più edizioni, confronta la grafica della scatola e il telaio indicato. Per esempio, la Dash-1 Emperor Premium #18069 ha il telaio Super-II."
+        ],
+        "link": {
+          "path": "/find",
+          "label": "Scopri lo Scanner TrackDash"
+        }
+      },
+      {
+        "title": "La scatola è ancora chiusa?",
+        "paragraphs": [
+          "Se l’annuncio dice “nuovo” ma mostra solo il fronte, chiedi al venditore una foto dei lati e delle eventuali chiusure. Puoi scrivergli: «La scatola è mai stata aperta? Puoi mandarmi una foto dei lati e delle chiusure, se presenti?».",
+          "Se la scatola è stata aperta, chiedi se il kit è completo e se le buste interne sono ancora chiuse. Un kit aperto e mai montato va confrontato con altri kit nelle stesse condizioni."
         ]
       },
       {
-        "title": "Chiarisci cosa intende il venditore per “sigillato”.",
+        "title": "Il prezzo dell’annuncio è in linea?",
         "paragraphs": [
-          "Chiedi foto della scatola e dello stato delle chiusure, dove presenti. Se la scatola è stata aperta, chiedi se le buste interne sono integre e se il kit è completo e mai montato. Per confrontare i prezzi, cerca esemplari nelle stesse condizioni."
-        ]
-      },
-      {
-        "title": "Confronta il totale.",
-        "paragraphs": [
-          "Metti in conto la spedizione e, quando applicabili, gli oneri d’importazione. Nella scheda TrackDash, il Riferimento mercato ti dà un punto di partenza quando la stima è disponibile. I Prezzi negli annunci mostrano quanto chiedono i venditori. Se trovi solo questi ultimi, usali per confrontare le offerte disponibili e controlla la data riportata."
+          "Apri su TrackDash la scheda dell’edizione giusta. Se vedi il Riferimento mercato, controlla il valore stimato e quante vendite concluse ci sono dietro. I Prezzi negli annunci ti dicono quanto chiedono oggi i venditori osservati. Se hai solo questo secondo dato, usalo per confrontare le offerte disponibili.",
+          "Prima di scegliere tra due offerte simili, controlla quanto pagheresti in tutto con la spedizione. Un annuncio a 25 € più 8 € di spedizione costa più di uno a 30 € con spedizione inclusa."
         ]
       }
     ],
@@ -53,26 +60,33 @@ export const guides: Guide[] = [
   "en": {
     "title": "What is a sealed Mini 4WD kit worth? How to judge the asking price",
     "metaTitle": "What Is a Sealed Mini 4WD Kit Worth? | TrackDash",
-    "description": "Check the Tamiya edition and kit condition, then compare completed sales, active listings and shipping before making an offer.",
+    "description": "Found a Mini 4WD online? Learn to read the item number, check whether the kit is sealed and compare prices on TrackDash.",
     "category": "Mini 4WD",
-    "answer": "Before making an offer, compare the total you would pay with completed sales of the same edition in similar condition. Active listings and shops with stock show what you could buy today.",
+    "answer": "Found a Mini 4WD online and wondering whether the price is fair? Start with the listing photos. Identify the edition, check the condition of the box and compare prices for matching kits.",
     "sections": [
       {
-        "title": "Identify the release.",
+        "title": "Start with the box photos",
         "paragraphs": [
-          "Ask for a photo of the ITEM number on the box. If several editions share it, check the box artwork, stated chassis and packaging details. For instance, Tamiya lists the Dash-1 Emperor Premium as item 18069 with a Super-II chassis."
+          "Scroll through the listing photos and look for ITEM followed by five digits on the side of the box. If the number is blurry or that side is missing, message the seller through the listing and ask for a close-up of the item number and a photo of the front.",
+          "Search the ITEM number in the TrackDash catalogue. In Scanner, you can also type the digits printed under the barcode in the listing photo. If you have the box in front of you, you can scan the barcode with your camera. When several editions come up, compare the artwork and the stated chassis. For example, the Dash-1 Emperor Premium #18069 has a Super-II chassis."
+        ],
+        "link": {
+          "path": "/find",
+          "label": "Explore TrackDash Scanner"
+        }
+      },
+      {
+        "title": "Is the box still closed?",
+        "paragraphs": [
+          "If a listing says “new” but only shows the front, ask the seller for photos of the sides and any seals. You can message them: “Has the box ever been opened? Could you send me photos of the sides and any seals?”",
+          "If the box has been opened, ask whether the kit is complete and the inner bags are still sealed. Compare an open, unbuilt kit with other kits in the same condition."
         ]
       },
       {
-        "title": "Check what the seller means by “sealed”.",
+        "title": "Is the asking price in line with the market?",
         "paragraphs": [
-          "Ask for photos of the box and any seals. If the box has been opened, ask whether the inner bags are intact and whether the kit is complete and unbuilt. Compare prices for examples in the same condition."
-        ]
-      },
-      {
-        "title": "Compare the full cost.",
-        "paragraphs": [
-          "Factor in shipping and any applicable import charges. On TrackDash, the market reference gives you a starting point when an estimate is available. Listing prices show what sellers are asking. If listing prices are the only figure shown, use them to compare available offers and check the date displayed."
+          "Open the exact edition on TrackDash. If you see a market reference, check the estimate and the number of completed sales behind it. Listing prices show what sellers are asking. If listing prices are the only figure available, use them to compare current offers.",
+          "Before choosing between two similar offers, compare the totals including shipping. A €25 listing with €8 shipping costs more than a €30 listing with shipping included."
         ]
       }
     ],
