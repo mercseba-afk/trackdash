@@ -32,26 +32,29 @@ export const guides: Guide[] = [
       {
         "title": "Parti dalle foto della scatola",
         "paragraphs": [
-          "Scorri le foto dell’annuncio e cerca sul lato della scatola la scritta ITEM seguita da cinque cifre. Se il codice è sfocato o manca la foto, scrivi al venditore dalla chat dell’annuncio e chiedi un primo piano del lato con il codice e del fronte della confezione.",
-          "Su TrackDash puoi cercare il codice ITEM nel catalogo. Nello Scanner puoi anche digitare le cifre sotto il codice a barre che vedi nella foto. Se hai la scatola davanti, puoi inquadrare il barcode con la fotocamera. Se compaiono più edizioni, confronta la grafica della scatola e il telaio indicato. Per esempio, la Dash-1 Emperor Premium #18069 ha il telaio Super-II."
+          "Guarda le foto dell’annuncio e cerca sul lato della scatola la scritta ITEM seguita da cinque cifre. Se il codice non si legge, chiedilo al venditore nella chat dell’annuncio.",
+          "Con il codice ITEM puoi trovare il kit nel catalogo TrackDash. Se nella foto si leggono le cifre sotto il codice a barre, puoi digitarle nello Scanner. Se hai la scatola davanti, inquadra direttamente il codice a barre con la fotocamera. Se trovi più edizioni, confronta la grafica della confezione con le foto del catalogo."
         ],
         "link": {
           "path": "/find",
           "label": "Scopri lo Scanner TrackDash"
+        },
+        "image": {
+          "src": "/racing-studio/scanner.webp",
+          "alt": "Un telefono inquadra il codice a barre sulla scatola di una Mini 4WD",
+          "caption": "Lo Scanner legge il codice a barre della scatola per cercare il kit nel catalogo TrackDash."
         }
       },
       {
         "title": "La scatola è ancora chiusa?",
         "paragraphs": [
-          "Se l’annuncio dice “nuovo” ma mostra solo il fronte, chiedi al venditore una foto dei lati e delle eventuali chiusure. Puoi scrivergli: «La scatola è mai stata aperta? Puoi mandarmi una foto dei lati e delle chiusure, se presenti?».",
-          "Se la scatola è stata aperta, chiedi se il kit è completo e se le buste interne sono ancora chiuse. Un kit aperto e mai montato va confrontato con altri kit nelle stesse condizioni."
+          "Se nell’annuncio c’è scritto solo “nuovo”, chiedi al venditore se la scatola è mai stata aperta. Se sì, basta chiedere se il kit è completo e ancora da montare."
         ]
       },
       {
-        "title": "Il prezzo dell’annuncio è in linea?",
+        "title": "Controlla la quotazione su TrackDash",
         "paragraphs": [
-          "Apri su TrackDash la scheda dell’edizione giusta. Se vedi il Riferimento mercato, controlla il valore stimato e quante vendite concluse ci sono dietro. I Prezzi negli annunci ti dicono quanto chiedono oggi i venditori osservati. Se hai solo questo secondo dato, usalo per confrontare le offerte disponibili.",
-          "Prima di scegliere tra due offerte simili, controlla quanto pagheresti in tutto con la spedizione. Un annuncio a 25 € più 8 € di spedizione costa più di uno a 30 € con spedizione inclusa."
+          "Apri su TrackDash la scheda della stessa edizione che hai trovato in vendita. Se c’è un Riferimento mercato, trovi la nostra stima e il numero di vendite concluse su cui si basa. Con i Prezzi negli annunci puoi vedere quanto chiedono gli altri venditori e capire se l’offerta è in linea."
         ]
       }
     ],
@@ -67,26 +70,29 @@ export const guides: Guide[] = [
       {
         "title": "Start with the box photos",
         "paragraphs": [
-          "Scroll through the listing photos and look for ITEM followed by five digits on the side of the box. If the number is blurry or that side is missing, message the seller through the listing and ask for a close-up of the item number and a photo of the front.",
-          "Search the ITEM number in the TrackDash catalogue. In Scanner, you can also type the digits printed under the barcode in the listing photo. If you have the box in front of you, you can scan the barcode with your camera. When several editions come up, compare the artwork and the stated chassis. For example, the Dash-1 Emperor Premium #18069 has a Super-II chassis."
+          "Look through the listing photos for ITEM followed by five digits on the side of the box. If the number is hard to read, ask the seller for it through the listing chat.",
+          "Use the ITEM number to find the kit in the TrackDash catalogue. If you can read the digits below the barcode in the listing photo, type them into Scanner. If you have the box in front of you, scan the barcode with your camera. If you find several editions, compare the artwork with the catalogue photos."
         ],
         "link": {
           "path": "/find",
           "label": "Explore TrackDash Scanner"
+        },
+        "image": {
+          "src": "/racing-studio/scanner.webp",
+          "alt": "A phone scans the barcode on a Mini 4WD box",
+          "caption": "Scanner reads the barcode on the box to look up the kit in the TrackDash catalogue."
         }
       },
       {
         "title": "Is the box still closed?",
         "paragraphs": [
-          "If a listing says “new” but only shows the front, ask the seller for photos of the sides and any seals. You can message them: “Has the box ever been opened? Could you send me photos of the sides and any seals?”",
-          "If the box has been opened, ask whether the kit is complete and the inner bags are still sealed. Compare an open, unbuilt kit with other kits in the same condition."
+          "If the listing just says “new”, ask the seller whether the box has ever been opened. If it has, ask whether the kit is complete and unbuilt."
         ]
       },
       {
-        "title": "Is the asking price in line with the market?",
+        "title": "Check the market value on TrackDash",
         "paragraphs": [
-          "Open the exact edition on TrackDash. If you see a market reference, check the estimate and the number of completed sales behind it. Listing prices show what sellers are asking. If listing prices are the only figure available, use them to compare current offers.",
-          "Before choosing between two similar offers, compare the totals including shipping. A €25 listing with €8 shipping costs more than a €30 listing with shipping included."
+          "Open the TrackDash page for the same edition you found for sale. If there is a market reference, you’ll see our estimate and how many completed sales it is based on. Listing prices show what other sellers are asking, so you can judge how the offer compares."
         ]
       }
     ],
