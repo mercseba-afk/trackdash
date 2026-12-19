@@ -1,10 +1,164 @@
 export type GuideLocale = "it" | "en"
-type GuideText = { title: string; metaTitle?: string; description: string; category: string; answer: string; sections: { title: string; paragraphs: string[] }[]; imageAlt: string }
+type GuideText = { title: string; metaTitle?: string; cta?: string; description: string; category: string; answer: string; sections: { title: string; paragraphs: string[]; image?: { src: string; alt: string; caption: string } }[]; imageAlt: string }
 export type Guide = { slug: string; published: string; image: string; imageCredit?: string; sourceLinks: { label: string; url: string }[]; relatedPath: string; relatedLabel: string; it: GuideText; en: GuideText }
 
 // Only reviewed, approved articles belong here. Dates describe editorial changes,
 // not page views or deployments. No scheduler or database reads are required.
 export const guides: Guide[] = [
+{
+  "slug": "quanto-vale-mini-4wd-sigillata",
+  "published": "2026-12-19",
+  "image": "/guide/images/quanto-vale-mini-4wd-sigillata.webp",
+  "imageCredit": "TrackDash",
+  "relatedPath": "/catalog",
+  "relatedLabel": "Mini 4WD",
+  "sourceLinks": [
+    {
+      "label": "Tamiya · #18069",
+      "url": "https://www.tamiya.com/english/products/18069/index.html"
+    },
+    {
+      "label": "TrackDash · Dash-1 Emperor Premium",
+      "url": "https://trackdash.it/catalog/dash-1-emperor/releases/18069-dash-1-emperor-premium"
+    }
+  ],
+  "it": {
+    "title": "Quanto vale una Mini 4WD sigillata? Come capire se il prezzo è giusto",
+    "metaTitle": "Quanto vale una Mini 4WD sigillata? | TrackDash",
+    "description": "Controlla l’edizione Tamiya, verifica le condizioni del kit e confronta vendite concluse, annunci attivi e costi di spedizione.",
+    "category": "Mini 4WD",
+    "answer": "Prima di fare un’offerta, confronta il totale che pagheresti con le vendite concluse della stessa edizione, in condizioni simili. Gli annunci attivi e i negozi con il kit disponibile ti aiutano a capire quali alternative hai oggi.",
+    "sections": [
+      {
+        "title": "Identifica la release.",
+        "paragraphs": [
+          "Chiedi una foto del codice ITEM sulla scatola. Se il codice ricorre in più edizioni, confronta anche grafica, telaio indicato e dettagli della confezione. Per esempio, Tamiya identifica la Dash-1 Emperor Premium con il codice 18069 e il telaio Super-II."
+        ]
+      },
+      {
+        "title": "Chiarisci cosa intende il venditore per “sigillato”.",
+        "paragraphs": [
+          "Chiedi foto della scatola e dello stato delle chiusure, dove presenti. Se la scatola è stata aperta, chiedi se le buste interne sono integre e se il kit è completo e mai montato. Per confrontare i prezzi, cerca esemplari nelle stesse condizioni."
+        ]
+      },
+      {
+        "title": "Confronta il totale.",
+        "paragraphs": [
+          "Metti in conto la spedizione e, quando applicabili, gli oneri d’importazione. Nella scheda TrackDash, il Riferimento mercato ti dà un punto di partenza quando la stima è disponibile. I Prezzi negli annunci mostrano quanto chiedono i venditori. Se trovi solo questi ultimi, usali per confrontare le offerte disponibili e controlla la data riportata."
+        ]
+      }
+    ],
+    "imageAlt": "Componenti imbustati di un kit Mini 4WD accanto alla confezione"
+  },
+  "en": {
+    "title": "What is a sealed Mini 4WD kit worth? How to judge the asking price",
+    "metaTitle": "What Is a Sealed Mini 4WD Kit Worth? | TrackDash",
+    "description": "Check the Tamiya edition and kit condition, then compare completed sales, active listings and shipping before making an offer.",
+    "category": "Mini 4WD",
+    "answer": "Before making an offer, compare the total you would pay with completed sales of the same edition in similar condition. Active listings and shops with stock show what you could buy today.",
+    "sections": [
+      {
+        "title": "Identify the release.",
+        "paragraphs": [
+          "Ask for a photo of the ITEM number on the box. If several editions share it, check the box artwork, stated chassis and packaging details. For instance, Tamiya lists the Dash-1 Emperor Premium as item 18069 with a Super-II chassis."
+        ]
+      },
+      {
+        "title": "Check what the seller means by “sealed”.",
+        "paragraphs": [
+          "Ask for photos of the box and any seals. If the box has been opened, ask whether the inner bags are intact and whether the kit is complete and unbuilt. Compare prices for examples in the same condition."
+        ]
+      },
+      {
+        "title": "Compare the full cost.",
+        "paragraphs": [
+          "Factor in shipping and any applicable import charges. On TrackDash, the market reference gives you a starting point when an estimate is available. Listing prices show what sellers are asking. If listing prices are the only figure shown, use them to compare available offers and check the date displayed."
+        ]
+      }
+    ],
+    "imageAlt": "Bagged Mini 4WD kit components beside their box"
+  }
+},
+{
+  "slug": "come-trackdash-stima-valore-mini-4wd",
+  "published": "2026-12-19",
+  "image": "/guide/images/come-trackdash-stima-valore-mini-4wd.webp",
+  "imageCredit": "TrackDash",
+  "relatedPath": "/catalog/dash-1-emperor/releases/18069-dash-1-emperor-premium",
+  "relatedLabel": "Dash-1 Emperor Premium",
+  "sourceLinks": [
+    {
+      "label": "Tamiya · #18069",
+      "url": "https://www.tamiya.com/english/products/18069/index.html"
+    },
+    {
+      "label": "TrackDash · Dash-1 Emperor Premium",
+      "url": "https://trackdash.it/catalog/dash-1-emperor/releases/18069-dash-1-emperor-premium"
+    }
+  ],
+  "it": {
+    "title": "Come fa TrackDash a stimare il valore di una Mini 4WD?",
+    "metaTitle": "Come TrackDash stima il valore delle Mini 4WD | TrackDash",
+    "cta": "Apri la scheda e confronta i prezzi",
+    "description": "Da dove arrivano i prezzi Mini 4WD su TrackDash? Scopri come leggere Riferimento mercato, Prezzi negli annunci e offerte dei negozi.",
+    "category": "Mini 4WD",
+    "answer": "Quando apri una release, puoi trovare due cifre diverse. Il Riferimento mercato riassume le evidenze di vendita quando permettono di formulare una stima. I Prezzi negli annunci indicano quanto chiedono i venditori negli annunci attivi osservati.",
+    "sections": [
+      {
+        "title": "Da dove arrivano i dati",
+        "paragraphs": [
+          "TrackDash monitora le vendite concluse, gli annunci attivi e le offerte dei negozi. Il primo controllo riguarda la release: il nome del modello è spesso condiviso da più edizioni. Il codice Tamiya e i dettagli della versione aiutano ad associare ciascun dato al kit giusto. Per gli acquisti in negozio conta anche la disponibilità effettiva del prodotto."
+        ]
+      },
+      {
+        "title": "Come si leggono le due cifre",
+        "image": {
+          "src": "/guide/images/dash-1-emperor-prezzi-it.webp",
+          "alt": "Dash-1 Emperor Premium con Riferimento mercato e Prezzi negli annunci",
+          "caption": "Dati della scheda TrackDash consultati il 19 dicembre 2026. Foto prodotto Tamiya."
+        },
+        "paragraphs": [
+          "Prendiamo la Dash-1 Emperor Premium #18069. Nella verifica del 19 dicembre 2026, la scheda mostrava un Riferimento mercato di circa 16,85 € basato su 53 vendite concluse e Prezzi negli annunci di 24,35 €, spedizione esclusa. Le cifre possono cambiare con i nuovi dati. Se le vendite comparabili sono poche, la scheda può mostrare i prezzi negli annunci in attesa di evidenze sufficienti per una stima.",
+          "Parti dalle 53 vendite osservate. I 16,85 € riassumono le vendite attribuite a questa release. Tieni d’occhio il numero di vendite quando confronti due stime.",
+          "Poi guarda gli annunci. I 24,35 € rappresentano il valore centrale delle richieste di 10 venditori, con spedizione esclusa. Se stai valutando un acquisto, controlla il totale dell’offerta che hai davanti e da dove parte il pacco.",
+          "Se trovi solo gli annunci, puoi comunque confrontare le richieste disponibili. Il riferimento basato sulle vendite diventa disponibile quando ci sono evidenze sufficienti."
+        ]
+      }
+    ],
+    "imageAlt": "Una Mini 4WD con due schede di mercato sullo sfondo"
+  },
+  "en": {
+    "title": "How does TrackDash estimate the value of a Mini 4WD kit?",
+    "metaTitle": "How TrackDash Estimates Mini 4WD Values | TrackDash",
+    "cta": "Open the release and compare prices",
+    "description": "See where TrackDash gets Mini 4WD prices and how to read market estimates, active listing prices and shop offers.",
+    "category": "Mini 4WD",
+    "answer": "A release page can show two different figures. The market reference summarises sales evidence when there is enough to estimate a value. Listing prices show what sellers are asking in the active listings TrackDash has observed.",
+    "sections": [
+      {
+        "title": "Where the data comes from",
+        "paragraphs": [
+          "TrackDash monitors completed sales, active listings and retailer offers. It starts by identifying the release, since several editions can share the same model name. The Tamiya item number and edition details help match each price to the right kit. For retailer offers, stock availability also matters."
+        ]
+      },
+      {
+        "title": "How to read the two figures",
+        "image": {
+          "src": "/guide/images/dash-1-emperor-prezzi-en.webp",
+          "alt": "Dash-1 Emperor Premium with market reference and listing prices",
+          "caption": "TrackDash release data checked on 19 December 2026. Tamiya product photo."
+        },
+        "paragraphs": [
+          "Take the Dash-1 Emperor Premium #18069. On 19 December 2026, the release page showed a market reference of about €16.85 based on 53 completed sales, alongside a listing price of €24.35, excluding shipping. These figures can change as new evidence comes in. When comparable sales are scarce, the page may show listing prices while more sales evidence is collected.",
+          "Start with the 53 observed sales. The €16.85 figure summarises tracked sales matched to this release. Check the sales count when comparing two estimates.",
+          "Then check the listings. The €24.35 figure is the middle asking price across 10 sellers, before shipping. When considering an offer, check the full cost and where the order ships from.",
+          "If only listing prices are available, you can still compare current asking prices. TrackDash can provide a sales-based reference once there is enough evidence."
+        ]
+      }
+    ],
+    "imageAlt": "Mini 4WD with two market cards in the background"
+  }
+},
 {
   "slug": "mini-4wd-codice-item-telaio",
   "published": "2026-12-16",
