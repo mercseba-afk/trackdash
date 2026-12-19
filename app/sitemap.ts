@@ -65,6 +65,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const marketLastModified = latestDate([...marketComputedAtByRelease.values()])
 
   const staticRoutes: MetadataRoute.Sitemap = PUBLIC_LOCALES.flatMap((locale) => [
+    {
+      url: publicAbsoluteUrl("/catalog/mini-4wd-list", locale),
+      alternates: { languages: publicLanguageAlternates("/catalog/mini-4wd-list") },
+      ...(catalogLastModified ? { lastModified: catalogLastModified } : {}),
+      changeFrequency: "weekly" as const, priority: 0.8,
+    },
     { url: `${SITE_URL}${locale === "en" ? "/en" : ""}`, changeFrequency: "weekly" as const, priority: 1 },
     {
       url: `${SITE_URL}${locale === "en" ? "/en/catalog" : "/catalog"}`,
