@@ -48,7 +48,7 @@ export const guides: Guide[] = [
         ]
       }
     ],
-    "imageAlt": "Una Mini 4WD accanto a un cartellino da collezione"
+    "imageAlt": "Componenti imbustati di un kit Mini 4WD accanto alla confezione"
   },
   "en": {
     "title": "What is a sealed Mini 4WD kit worth? How to judge the asking price",
@@ -76,7 +76,7 @@ export const guides: Guide[] = [
         ]
       }
     ],
-    "imageAlt": "Mini 4WD next to a collector’s price tag"
+    "imageAlt": "Bagged Mini 4WD kit components beside their box"
   }
 },
 {
