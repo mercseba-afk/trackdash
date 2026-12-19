@@ -52,7 +52,7 @@ export const guides: Guide[] = [
         ]
       },
       {
-        "title": "Controlla la quotazione su TrackDash",
+        "title": "Non sai quanto può valere? Controlla la quotazione su TrackDash",
         "paragraphs": [
           "Apri su TrackDash la scheda della stessa edizione che hai trovato in vendita. Se c’è un Riferimento mercato, trovi la nostra stima e il numero di vendite concluse su cui si basa. Con i Prezzi negli annunci puoi vedere quanto chiedono gli altri venditori e capire se l’offerta è in linea."
         ]
@@ -90,7 +90,7 @@ export const guides: Guide[] = [
         ]
       },
       {
-        "title": "Check the market value on TrackDash",
+        "title": "Not sure what it’s worth? Check the market value on TrackDash",
         "paragraphs": [
           "Open the TrackDash page for the same edition you found for sale. If there is a market reference, you’ll see our estimate and how many completed sales it is based on. Listing prices show what other sellers are asking, so you can judge how the offer compares."
         ]
