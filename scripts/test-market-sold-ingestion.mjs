@@ -64,6 +64,8 @@ class FakeSoldStore {
     return this.releases.has(releaseId)
   }
 
+  async hasPricePointForCandidate(candidateId) { return this.points.has(candidateId) }
+
   async findCandidate(sourceId, sourceRecordKey) {
     return this.candidates.get(this.key(sourceId, sourceRecordKey)) ?? null
   }
@@ -438,5 +440,104 @@ await test("normalizer rejects multi-item lots fail-closed", async () => {
   assert.equal(normalized.reasonCodes.includes("MULTI_ITEM_NOT_COMPARABLE"), true)
 })
 
+
+const { ingestReviewedSoldBatchWithStore } = await import("../lib/market/pipeline/reviewed-sold-batch.ts")
+const batchCatalog = [
+  { id: "r1", itemNumber: "19431", editionName: "Magnum Saber Premium", releaseYear: 2010,
+    releaseType: "premium", chassis: "Super II", color: null, isOriginal: false, catalogVisibility: "public" },
+  { id: "r2", itemNumber: "18014", editionName: "Avante Jr.", releaseYear: 1988,
+    releaseType: "original", chassis: "Type 2", color: null, isOriginal: true, catalogVisibility: "public" },
+]
+function batchSale(overrides = {}) {
+  const { releaseId, exactReleaseMatch, matchEvidence, ...base } = fixedSale({
+    currency: "EUR", titleRaw: "Tamiya 19431 Magnum Saber Premium Super II", itemNumberObserved: "19431",
+  })
+  return { ...base, ...overrides }
+}
+await test("reviewed batch resolves current release, rejects uncertain old generation and continues", async () => {
+  const store = new FakeSoldStore()
+  const rows = [
+    batchSale({ sourceRecordKey: "unknown", originalRecordId: "unknown", itemNumberObserved: "00000" }),
+    batchSale({ sourceRecordKey: "avante", originalRecordId: "avante", itemNumberObserved: "18014", titleRaw: "Avante Jr. Type 2" }),
+    batchSale({ sourceRecordKey: "magnum", originalRecordId: "magnum" }),
+  ]
+  const results = await ingestReviewedSoldBatchWithStore(rows, batchCatalog, store, { sourceUseConfirmed: true })
+  assert.deepEqual(results.map(r => r.status), ["needs_review", "needs_review", "promoted"])
+  assert.equal(results[1].reasonCodes[0], "ORIGINAL_GENERATION_UNCONFIRMED")
+  assert.equal(results[1].pending.sourceRecordKey, "avante")
+  assert.equal(store.points.size, 1)
+  assert.equal(store.recompute.length, 1)
+})
+await test("reviewed batch matches explicit old generation and is idempotent on replay", async () => {
+  const store = new FakeSoldStore()
+  const row = batchSale({ sourceRecordKey: "old", originalRecordId: "old", itemNumberObserved: "18014", titleRaw: "1988 Avante Jr. Type 2" })
+  const first = await ingestReviewedSoldBatchWithStore([row], batchCatalog, store, { sourceUseConfirmed: true })
+  const again = await ingestReviewedSoldBatchWithStore([row], batchCatalog, store, { sourceUseConfirmed: true })
+  assert.equal(first[0].status, "promoted")
+  assert.equal(first[0].result.pricePointId, again[0].result.pricePointId)
+  assert.equal(store.points.size, 1)
+  assert.equal([...store.points.values()][0].releaseId, "r2")
+})
+await test("ambiguous shared code and draft generation never enter valuation", async () => {
+  const store = new FakeSoldStore()
+  const catalog = [...batchCatalog, { ...batchCatalog[1], id: "r3", releaseYear: 2005, catalogVisibility: "research_only" }]
+  const rows = [
+    batchSale({ sourceRecordKey: "ambiguous", originalRecordId: "ambiguous", itemNumberObserved: "18014", titleRaw: "Avante Jr. Type 2" }),
+    batchSale({ sourceRecordKey: "draft", originalRecordId: "draft", itemNumberObserved: "18014", titleRaw: "2005 Avante Jr. Type 2" }),
+    batchSale({ sourceRecordKey: "conflict", originalRecordId: "conflict", itemNumberObserved: "18014", titleRaw: "1988 2005 Avante Jr. Type 2",
+      reviewedIdentity: { releaseId: "r2", evidence: ["packaging_generation_match", "image_reviewed"] } }),
+  ]
+  const results = await ingestReviewedSoldBatchWithStore(rows, catalog, store, { sourceUseConfirmed: true })
+  assert.deepEqual(results.map(r => r.status), ["needs_review", "needs_review", "needs_review"])
+  assert.equal(results[1].reasonCodes[0], "RELEASE_NOT_PUBLIC")
+  assert.equal(results[2].reasonCodes[0], "CONFLICTING_GENERATION")
+  assert.equal(store.points.size, 0)
+})
+await test("one partial-write error does not block later valid data; retry reuses candidate", async () => {
+  const store = new FakeSoldStore()
+  const original = store.upsertPricePoint.bind(store)
+  let failed = false
+  store.upsertPricePoint = async draft => {
+    if (!failed) { failed = true; throw Error("temporary fixture error") }
+    return original(draft)
+  }
+  const rows = [batchSale({ sourceRecordKey: "first", originalRecordId: "first" }), batchSale({ sourceRecordKey: "second", originalRecordId: "second" })]
+  const results = await ingestReviewedSoldBatchWithStore(rows, batchCatalog, store, { sourceUseConfirmed: true })
+  assert.deepEqual(results.map(r => r.status), ["retryable_error", "promoted"])
+  const retry = await ingestReviewedSoldBatchWithStore([results[0].pending], batchCatalog, store, { sourceUseConfirmed: true })
+  assert.equal(retry[0].status, "promoted")
+  assert.equal(store.candidates.size, 2)
+  assert.equal(store.points.size, 2)
+})
+await test("unresolved candidate is saved, and newly verified identity promotes it without another run", async () => {
+  const store = new FakeSoldStore()
+  const row = batchSale({ sourceRecordKey: "later", originalRecordId: "later", itemNumberObserved: "18014", titleRaw: "Avante Jr. Type 2" })
+  const pending = await ingestReviewedSoldBatchWithStore([row], batchCatalog, store, { sourceUseConfirmed: true })
+  assert.equal(pending[0].status, "needs_review")
+  assert.equal(store.candidates.size, 1)
+  assert.ok(pending[0].reviewCandidateId)
+  assert.equal(store.points.size, 0)
+  const promoted = await ingestReviewedSoldBatchWithStore([{ ...row, titleRaw: "1988 Avante Jr. Type 2" }], batchCatalog, store, { sourceUseConfirmed: true })
+  assert.equal(promoted[0].status, "promoted")
+  assert.equal(store.candidates.size, 1)
+  assert.equal(store.points.size, 1)
+})
+await test("ambiguous re-observation does not demote prior accepted sale", async () => {
+  const store = new FakeSoldStore()
+  const row = batchSale({ sourceRecordKey: "later", originalRecordId: "later", itemNumberObserved: "18014", titleRaw: "1988 Avante Jr. Type 2" })
+  await ingestReviewedSoldBatchWithStore([row], batchCatalog, store, { sourceUseConfirmed: true })
+  const results = await ingestReviewedSoldBatchWithStore([{ ...row, titleRaw: "Avante Jr. Type 2" }], batchCatalog, store, { sourceUseConfirmed: true })
+  assert.equal(results[0].status, "needs_review")
+  assert.equal([...store.candidates.values()][0].decision, "accepted")
+  assert.equal([...store.points.values()][0].valuationEligible, true)
+})
+await test("unconfirmed source and oversized batches stop before writes", async () => {
+  const store = new FakeSoldStore()
+  await assert.rejects(() => ingestReviewedSoldBatchWithStore([batchSale()], batchCatalog, store, { sourceUseConfirmed: false }), /SOURCE_USE_NOT_CONFIRMED/)
+  await assert.rejects(() => ingestReviewedSoldBatchWithStore(Array(51).fill(batchSale()), batchCatalog, store, { sourceUseConfirmed: true }), /BATCH_TOO_LARGE/)
+  assert.equal(store.candidates.size, 0)
+})
+
 console.log(`${passed} passed, 0 failed`)
 console.log("MARKET SOLD INGESTION TEST PASSED")
+

@@ -16,6 +16,13 @@ import {
   type SoldSourceAutomationPolicy,
 } from "./sold-ingestion"
 import type { MarketCondition } from "./types"
+import {
+  ingestReviewedSoldBatchWithStore,
+  MAX_REVIEWED_SOLD_BATCH,
+  soldCatalogItemNumber,
+  type ReviewedSoldCatalogRow,
+  type ReviewedSoldRow,
+} from "./reviewed-sold-batch"
 
 function fail(error: { message?: string } | null, context: string): void {
   if (error) throw new Error(`${context}: ${error.message ?? "unknown Supabase error"}`)
@@ -48,6 +55,13 @@ export class SupabaseSoldIngestionStore implements SoldIngestionStore {
       .eq("id", releaseId)
       .maybeSingle()
     fail(error, "validate SOLD release")
+    return Boolean(data)
+  }
+
+  async hasPricePointForCandidate(candidateId: string): Promise<boolean> {
+    const { data, error } = await this.client.from("price_points")
+      .select("id").eq("candidate_id", candidateId).limit(1).maybeSingle()
+    fail(error, "check previous SOLD price point")
     return Boolean(data)
   }
 
@@ -260,4 +274,40 @@ export async function runCanonicalSoldResearchAdapter(
     new SupabaseSoldIngestionStore(),
     options,
   )
+}
+
+
+/** Import a bounded, manually discovered batch using the current catalog.
+ * Include non-public rows in identity matching so that drafts cannot be
+ * mistaken for an identically numbered published release. Never promote drafts.
+ */
+export async function ingestCanonicalReviewedSoldBatch(
+  rows: ReviewedSoldRow[],
+  options: { sourceUseConfirmed: boolean; now?: Date },
+) {
+  if (!options.sourceUseConfirmed) throw new Error("SOLD_SOURCE_USE_NOT_CONFIRMED")
+  if (rows.length > MAX_REVIEWED_SOLD_BATCH) throw new Error("SOLD_BATCH_TOO_LARGE")
+  const numbers = [...new Set(rows.map(row => soldCatalogItemNumber(row.itemNumberObserved))
+    .filter((number): number is string => number != null))]
+  const client = createAdminClient()
+  let catalog: ReviewedSoldCatalogRow[] = []
+  if (numbers.length) {
+    const { data, error } = await client.from("product_releases")
+      .select("id,item_number,edition_name,release_year,release_type,edition_type,chassis,color,is_original,catalog_visibility")
+      .in("item_number", numbers)
+    fail(error, "load SOLD batch release identities")
+    catalog = (data ?? []).map(row => ({
+      id: row.id,
+      itemNumber: row.item_number,
+      editionName: row.edition_name ?? "",
+      releaseYear: row.release_year,
+      releaseType: row.release_type,
+      editionType: row.edition_type,
+      chassis: row.chassis,
+      color: row.color,
+      isOriginal: row.is_original === true,
+      catalogVisibility: row.catalog_visibility,
+    }))
+  }
+  return ingestReviewedSoldBatchWithStore(rows, catalog, new SupabaseSoldIngestionStore(client), options)
 }
