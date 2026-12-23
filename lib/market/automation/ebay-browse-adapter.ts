@@ -111,6 +111,17 @@ function containsToken(title: string, token: string): boolean {
   return new RegExp(`(^|[^0-9])${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^0-9]|$)`, "i").test(title)
 }
 
+// Match evidence must use the database's canonical evidence vocabulary.
+export function ebayCandidateIdentityEvidence(title: string, itemNumber: string, reasonCodes: string[]): string[] {
+  const evidence: string[] = []
+  if (itemNumber && containsToken(title, itemNumber)) evidence.push("item_number_exact")
+  if (reasonCodes.includes("JAN_ITEM_DETAILS_EXACT")) {
+    evidence.push("verified_endpoint_match")
+    if (reasonCodes.includes("TITLE_CODE_ABSENT_VERIFIED_JAN")) evidence.push("edition_name_exact")
+  }
+  return evidence
+}
+
 export function buildEbayBrowseQuery(input: EbayReleaseSearchInput): string {
   // Item number is the strongest universal key. Edition name is included to
   // improve eBay relevance, but matching remains fail-closed after retrieval.

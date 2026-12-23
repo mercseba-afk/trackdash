@@ -7,6 +7,7 @@ import { MarketR3Repository } from "@/lib/market/pipeline/market-r3-repository"
 import { recomputeReleaseMarketSignal } from "@/lib/market/pipeline/market-r3-service"
 import {
   classifyEbayActiveListing,
+  ebayCandidateIdentityEvidence,
   canTryMini4wdUniqueJanFallback,
   refineMini4wdUniqueJanFallback,
   dedupeEbayListings,
@@ -425,7 +426,7 @@ async function upsertCandidate(
     is_lot: false,
     quantity: 1,
     match_confidence: isAccepted ? "exact" : input.decision === "rejected" ? "rejected" : "ambiguous",
-    match_evidence: input.reasonCodes.includes("JAN_ITEM_DETAILS_EXACT") ? ["item_number_exact", "JAN_ITEM_DETAILS_EXACT"] : ["item_number_exact"],
+    match_evidence: ebayCandidateIdentityEvidence(input.listing.title, input.release.itemNumber, input.reasonCodes),
     seller_fingerprint: input.listing.seller ? `ebay:${input.listing.seller}` : null,
     evidence_group_key: null,
     sold_at: null,
