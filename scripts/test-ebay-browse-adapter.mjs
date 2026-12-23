@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import {
   buildEbayBrowseQuery,
   classifyEbayActiveListing,
+  ebayCandidateIdentityEvidence,
   canTryMini4wdUniqueJanFallback,
   refineMini4wdUniqueJanFallback,
   dedupeEbayListings,
@@ -22,6 +23,14 @@ const unique = {
   releaseYear: 2019,
   itemNumberIsShared: false,
 }
+
+ok("candidate evidence uses canonical database values and does not invent an item number match", () => {
+  assert.deepEqual(ebayCandidateIdentityEvidence("Tamiya 95467 Dyna-Hawk", "95467", []), ["item_number_exact"])
+  assert.deepEqual(ebayCandidateIdentityEvidence("Tamiya Dyna-Hawk", "95467", []), [])
+  assert.deepEqual(ebayCandidateIdentityEvidence("Tamiya 195467 Dyna-Hawk", "95467", []), [])
+  assert.deepEqual(ebayCandidateIdentityEvidence("Tamiya 95467 Dyna-Hawk", "95467", ["JAN_ITEM_DETAILS_EXACT"]), ["item_number_exact", "verified_endpoint_match"])
+  assert.deepEqual(ebayCandidateIdentityEvidence("Tamiya Dyna-Hawk", "95467", ["JAN_ITEM_DETAILS_EXACT", "TITLE_CODE_ABSENT_VERIFIED_JAN"]), ["verified_endpoint_match", "edition_name_exact"])
+})
 
 ok("query leads with Tamiya and exact item number", () => {
   const query = buildEbayBrowseQuery(unique)

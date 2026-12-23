@@ -6,6 +6,7 @@ const {
   ECB_FX_SOURCE,
   getHistoricalRateToEUR,
   parseEcbDailyCsv,
+  parseEcbRecentXml,
   resolveHistoricalEurBasis,
   resolveMarketEurBasis,
   supportsEcbMarketCurrency,
@@ -100,4 +101,30 @@ const existing = {
 assert.deepEqual(await enrichMarketObservationFx(existing, fakeFetch), existing)
 console.log("ok: supplied FX provenance is preserved")
 
+// Use a dynamic date so the 90-day fallback remains testable in future CI.
+const day = new Date().toISOString().slice(0, 10)
+const shift = n => new Date(Date.parse(day) + n * 86400000).toISOString().slice(0,10)
+const xml = `<gesmes:Envelope xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref"><Cube><Cube time='${shift(1)}'><Cube currency='USD' rate='1.5'/></Cube><Cube time='${shift(-2)}'><Cube currency='USD' rate='1.25'/><Cube currency='GBP' rate='0.8'/></Cube><Cube time='${shift(-3)}'><Cube currency='USD' rate='1.2'/></Cube></Cube></gesmes:Envelope>`
+assert.equal(parseEcbRecentXml(xml, "USD", day).rateToEUR, 0.8)
+assert.equal(parseEcbRecentXml(xml, "GBP", day).rateToEUR, 1.25)
+assert.equal(parseEcbRecentXml(xml, "JPY", day), null)
+assert.equal(parseEcbRecentXml(xml, "USD", shift(-20)), null)
+assert.equal(parseEcbRecentXml(xml, "USD", shift(20)), null)
+assert.equal(parseEcbRecentXml("<html>error</html>", "USD", day), null)
+let fallbackCalls = 0
+const failingPrimary = async url => {
+  fallbackCalls += 1
+  if(String(url).includes("data-api.ecb.europa.eu")) return new Response("",{status:503})
+  assert.equal(String(url),"https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml")
+  return new Response(xml,{status:200})
+}
+const fallback = await resolveMarketEurBasis(100,"USD",day,failingPrimary)
+assert.equal(fallback.amountEUR,80)
+assert.equal(fallback.fxRateDate,shift(-2))
+assert.equal(fallback.fxSource,ECB_FX_SOURCE)
+assert.equal(fallbackCalls,2)
+const noFallback = await resolveMarketEurBasis(100,"USD",shift(-100),failingPrimary)
+assert.equal(noFallback.amountEUR,null)
+assert.equal(fallbackCalls,3)
+console.log("ok: official ECB backup recovers current market FX, rejects stale/future/missing observations and preserves exact provenance")
 console.log("HISTORICAL FX TEST PASSED")
