@@ -405,3 +405,25 @@ test("real analytics retain sealed-only MV/SOLD/ASK totals, rankings, gain and W
   assert.equal(enrichWishlist(wishlist, expired, catalog)[0].belowTarget, false)
   assert.equal(JSON.stringify(owned), unchanged, "never mutate copy identities/conditions/acquisition data")
 })
+
+test("recovered dated ASK stays historical and never values a collection or becomes current", () => {
+  const { load } = projection({ now: BASE })
+  const project = load("lib/market/public.ts").toPublicMarketSignalView
+  const historic = { itemPriceEUR: "64.70", shippingEUR: null, effectiveCostEUR: null,
+    lastCheckedAt: iso(BASE - 20 * DAY), originCountry: "JP", sourceMarketRegion: "global" }
+  const empty = { ...row, marketValueEUR: null, soldAnchorEUR: null, soldUnits: 0, startingOfferCandidateId: null }
+  const value = project(empty, null, [], 0, null, historic)
+  assert.equal(value.historicalAskItemEUR, 64.70)
+  assert.equal(value.historicalAskObservedAt, historic.lastCheckedAt)
+  assert.equal(value.historicalAskOrigin, "extra_eu")
+  assert.equal(value.startingItemPriceEUR, null)
+  assert.equal(value.currentOfferCount, 0)
+  assert.equal(value.representativeAskItemEUR, null)
+  assert.equal(value.marketValueEUR ?? value.valueEUR, null)
+  assert.equal(load("lib/market/collection-valuation.ts").sealedCollectionReference(value), null)
+  assert.equal(project(empty, null, [], 0, null, { ...historic, lastCheckedAt: iso(BASE - 181 * DAY) }), null)
+  assert.equal(project(empty, null, [], 0, null, { ...historic, lastCheckedAt: iso(BASE + DAY) }), null)
+  const current = project({ ...empty, startingOfferCandidateId: "a" }, null, [offer("a", 19, BASE - DAY)], 0, null, historic)
+  assert.equal(current.startingItemPriceEUR, 19)
+  assert.equal(current.historicalAskItemEUR, null)
+})
