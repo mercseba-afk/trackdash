@@ -29,6 +29,45 @@ import type {
 const DAY_MS = 86_400_000
 
 
+type HistoricalObservedOffer = Pick<CurrentObservedOfferRow,
+  "itemPriceEUR" | "shippingEUR" | "effectiveCostEUR" | "lastCheckedAt" |
+  "originCountry" | "sourceMarketRegion">
+type HistoricalObservedOfferRow = HistoricalObservedOffer & { releaseId: string }
+
+// One compact server-side read returns at most one dated observation per
+// published Mini 4WD Release with no current/retained offer. It is never
+// passed into the current-offer, pricing or collection valuation pipelines.
+async function listHistoricalObservedOffers(releaseIds?: string[]): Promise<HistoricalObservedOfferRow[]> {
+  if (releaseIds && releaseIds.length === 0) return []
+  try {
+    const { data, error } = await createAdminClient().rpc("trackdash_read_historical_asks_v1", {
+      p_release_ids: releaseIds ?? null,
+    })
+    if (error) throw error
+    return (data ?? []).flatMap((row: {
+      release_id: string; item_price_eur: string | number;
+      shipping_eur: string | number | null; effective_cost_eur: string | number | null;
+      observed_at: string; origin_country: string | null; source_market_region: string | null
+    }) => {
+      const observedAt = new Date(row.observed_at)
+      if (!Number.isFinite(observedAt.getTime()) || !(Number(row.item_price_eur) > 0)) return []
+      return [{
+        releaseId: row.release_id,
+        itemPriceEUR: String(row.item_price_eur),
+        shippingEUR: row.shipping_eur == null ? null : String(row.shipping_eur),
+        effectiveCostEUR: row.effective_cost_eur == null ? null : String(row.effective_cost_eur),
+        lastCheckedAt: observedAt,
+        originCountry: row.origin_country,
+        sourceMarketRegion: row.source_market_region,
+      }]
+    })
+  } catch (error) {
+    // Optional historical presentation must never blank the canonical map.
+    console.error("[public-market] historical ASK lookup failed", error)
+    return []
+  }
+}
+
 interface SafeMarketContextEvidenceRow {
   releaseId: string
   evidenceCount: number
@@ -228,6 +267,7 @@ export function toPublicMarketSignalView(
   observedOffers: CurrentObservedOfferRow[] = [],
   marketContextEvidenceCount = 0,
   soldTrendComparison: CollectorSoldTrendComparison | null = null,
+  historicalFallback: HistoricalObservedOffer | null = null,
 ): ReleaseMarketSignalView | null {
   if (!signal) return null
 
@@ -273,7 +313,7 @@ export function toPublicMarketSignalView(
       Date.parse(observedAt) + MARKETPLACE_OFFER_MAX_AGE_HOURS * 3_600_000,
     ].filter((deadline): deadline is number => deadline != null && deadline >= nowMs)
   })
-  const historicalOffer = observedOffer ? null : [...observedOffers]
+  const historicalOffer = observedOffer ? null : [...observedOffers, ...(historicalFallback ? [historicalFallback] : [])]
     .filter((offer) => {
       const price = numberOrNull(offer.itemPriceEUR)
       const checkedMs = offer.lastCheckedAt instanceof Date
@@ -397,12 +437,13 @@ export function toPublicMarketSignalView(
 export async function getPublicMarketSignalForRelease(
   releaseId: string,
 ): Promise<ReleaseMarketSignalView | null> {
-  const [row, monthlyRows, observedOffers, contextRows, trendAuditRows] = await Promise.all([
+  const [row, monthlyRows, observedOffers, contextRows, trendAuditRows, historicalRows] = await Promise.all([
     getMarketSignalForRelease(releaseId),
     getMarketMonthlySignalsForRelease(releaseId, undefined, 6),
     listCurrentObservedOffers([releaseId]),
     listSafeMarketContextEvidence([releaseId]),
     listCollectorTrendAuditRows([releaseId]),
+    listHistoricalObservedOffers([releaseId]),
   ])
   return toPublicMarketSignalView(
     row,
@@ -410,6 +451,7 @@ export async function getPublicMarketSignalForRelease(
     observedOffers,
     contextRows[0]?.evidenceCount ?? 0,
     publishedSoldTrendComparison(row, trendAuditRows),
+    historicalRows.find((historical) => historical.releaseId === releaseId) ?? null,
   )
 }
 
@@ -420,12 +462,13 @@ export async function getPublicMarketSignalMap(
   // cache the full map independently from exact Release views: after a market
   // recompute, Catalog, Collection, Dashboard, Scanner and Release detail must
   // all resolve the same market_release_signals state.
-  const [rows, monthlyRows, observedOffers, contextRows, trendAuditRows] = await Promise.all([
+  const [rows, monthlyRows, observedOffers, contextRows, trendAuditRows, historicalRows] = await Promise.all([
     listMarketSignals(releaseIds),
     listMarketMonthlySignals(releaseIds),
     listCurrentObservedOffers(releaseIds),
     listSafeMarketContextEvidence(releaseIds),
     listCollectorTrendAuditRows(releaseIds),
+    listHistoricalObservedOffers(releaseIds),
   ])
 
   const monthlyByRelease = new Map<string, MarketReleaseMonthlySignal[]>()
@@ -442,6 +485,7 @@ export async function getPublicMarketSignalMap(
     observedByRelease.set(offer.releaseId, bucket)
   }
 
+  const historicalByRelease = new Map(historicalRows.map((row) => [row.releaseId, row]))
   const contextByRelease = new Map(contextRows.map((row) => [row.releaseId, row.evidenceCount]))
   const trendsByRelease = new Map<string, StoredTrendAuditRow[]>()
   for (const row of trendAuditRows) {
@@ -460,6 +504,7 @@ export async function getPublicMarketSignalMap(
       releaseObservedOffers,
       contextByRelease.get(row.releaseId) ?? 0,
       publishedSoldTrendComparison(row, trendsByRelease.get(row.releaseId) ?? []),
+      historicalByRelease.get(row.releaseId) ?? null,
     )
     if (view) result[row.releaseId] = view
   }
