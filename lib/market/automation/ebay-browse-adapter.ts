@@ -240,6 +240,50 @@ export function refineMini4wdSharedItemListingWithItemDetails(
   }
 }
 
+// Missing code in the listing title is not proof of a different Release.
+// Only try the detail lookup for a uniquely barcoded edition whose name
+// also agrees with the listing; never relax the condition or lot guards.
+export function canTryMini4wdUniqueJanFallback(
+  initial: EbayListingDecision,
+  listing: Pick<EbayBrowseListing, "title" | "condition" | "conditionId" | "itemEndDate">,
+  release: EbayReleaseSearchInput,
+  identity: Mini4wdSharedReleaseIdentity,
+  now = new Date(),
+): boolean {
+  if (initial.decision !== "rejected" || !initial.reasonCodes.includes("ITEM_NUMBER_NOT_IN_TITLE")) return false
+  if (release.itemNumberIsShared || !identity.janIsUnique || !identity.jan || !/^\d{13}$/.test(identity.jan)) return false
+  if (listing.conditionId !== "1000") return false
+  // Do not override a different five-digit Item Number in the title.
+  if (/\b\d{5}\b/.test(listing.title)) return false
+  const ignored = new Set(["tamiya", "mini", "4wd", "jr", "chassis", "edition", "kit", "model", "limited"])
+  const tokens = normalizeText(release.editionName).split(" ").filter(t => t && !ignored.has(t) && !/^\d+$/.test(t))
+  const titleTokens = new Set(normalizeText(listing.title).split(" "))
+  if (tokens.length < 2 || !tokens.every(t => titleTokens.has(t))) return false
+  // Run every existing safety guard. The appended code is only a local
+  // check; it is never persisted as title evidence.
+  return classifyEbayActiveListing({ ...listing, title: listing.title + " " + release.itemNumber }, release, now).decision === "accepted"
+}
+
+export function refineMini4wdUniqueJanFallback(
+  initial: EbayListingDecision,
+  listing: Pick<EbayBrowseListing, "title" | "condition" | "conditionId" | "itemEndDate">,
+  release: EbayReleaseSearchInput,
+  identity: Mini4wdSharedReleaseIdentity,
+  details: EbayBrowseItemDetails,
+  now = new Date(),
+): EbayListingDecision {
+  if (!canTryMini4wdUniqueJanFallback(initial, listing, release, identity, now)) return initial
+  // The GTIN field itself must match exactly; free-text mentions are not proof.
+  if (details.gtin?.trim() !== identity.jan || normalizeText(details.brand ?? "") !== "tamiya") return initial
+  const mpn = normalizeIdentifier(details.mpn ?? "")
+  if (mpn && mpn !== release.itemNumber && mpn !== release.itemNumber + "000") return initial
+  const detailTitle = details.title || listing.title
+  if ((detailTitle.match(/\b\d{5}\b/g) ?? []).some(code => code !== release.itemNumber)) return initial
+  if (!canTryMini4wdUniqueJanFallback(initial, { ...listing, title: detailTitle }, release, identity, now) &&
+      classifyEbayActiveListing({ ...listing, title: detailTitle }, release, now).decision !== "accepted") return initial
+  return { decision: "accepted", reasonCodes: ["JAN_ITEM_DETAILS_EXACT", "TITLE_CODE_ABSENT_VERIFIED_JAN"] }
+}
+
 interface EbayTokenResponse {
   access_token: string
   expires_in: number
