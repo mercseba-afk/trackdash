@@ -569,3 +569,25 @@ test("public DB inputs: revisions, concurrent changes, outages and mutable dates
   token = "d"
   assert.equal((await get())[0].count, 6)
 })
+
+test("recovered dated ASK stays historical and preserves the shared catalog and collection reference without becoming current", () => {
+  const { load } = projection({ now: BASE })
+  const project = load("lib/market/public.ts").toPublicMarketSignalView
+  const historic = { itemPriceEUR: "64.70", shippingEUR: null, effectiveCostEUR: null,
+    lastCheckedAt: iso(BASE - 20 * DAY), originCountry: "JP", sourceMarketRegion: "global" }
+  const empty = { ...row, marketValueEUR: null, soldAnchorEUR: null, soldUnits: 0, startingOfferCandidateId: null }
+  const value = project(empty, null, [], 0, null, [], historic)
+  assert.equal(value.historicalAskItemEUR, 64.70)
+  assert.equal(value.historicalAskObservedAt, historic.lastCheckedAt)
+  assert.equal(value.historicalAskOrigin, "extra_eu")
+  assert.equal(value.startingItemPriceEUR, null)
+  assert.equal(value.currentOfferCount, 0)
+  assert.equal(value.representativeAskItemEUR, null)
+  assert.equal(value.marketValueEUR ?? value.valueEUR, null)
+  assert.equal(load("lib/market/collection-valuation.ts").sealedCollectionReference(value)?.valueEUR, 64.70)
+  assert.equal(project(empty, null, [], 0, null, [], { ...historic, lastCheckedAt: iso(BASE - 181 * DAY) }), null)
+  assert.equal(project(empty, null, [], 0, null, [], { ...historic, lastCheckedAt: iso(BASE + DAY) }), null)
+  const current = project({ ...empty, startingOfferCandidateId: "a" }, null, [offer("a", 19, BASE - DAY)], 0, null, [], historic)
+  assert.equal(current.startingItemPriceEUR, 19)
+  assert.equal(current.historicalAskItemEUR, null)
+})

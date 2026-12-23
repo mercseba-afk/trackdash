@@ -7,6 +7,8 @@ import { MarketR3Repository } from "@/lib/market/pipeline/market-r3-repository"
 import { recomputeReleaseMarketSignal } from "@/lib/market/pipeline/market-r3-service"
 import {
   classifyEbayActiveListing,
+  canTryMini4wdUniqueJanFallback,
+  refineMini4wdUniqueJanFallback,
   dedupeEbayListings,
   ebayBrowseConfigured,
   ebayMarketWritesAllowed,
@@ -423,7 +425,7 @@ async function upsertCandidate(
     is_lot: false,
     quantity: 1,
     match_confidence: isAccepted ? "exact" : input.decision === "rejected" ? "rejected" : "ambiguous",
-    match_evidence: ["item_number_exact"],
+    match_evidence: input.reasonCodes.includes("JAN_ITEM_DETAILS_EXACT") ? ["item_number_exact", "JAN_ITEM_DETAILS_EXACT"] : ["item_number_exact"],
     seller_fingerprint: input.listing.seller ? `ebay:${input.listing.seller}` : null,
     evidence_group_key: null,
     sold_at: null,
@@ -612,6 +614,9 @@ async function scanJob(
   const selectedListings: EbaySelectedListing[] = []
   const maxAcceptedListings = options.maxAcceptedListings ?? Number.POSITIVE_INFINITY
   const persistNonAccepted = options.persistNonAccepted ?? true
+  // At most one extra detail request per job, only when no title-exact offer exists.
+  const hasTitleExactOffer = listings.some(listing => classifyEbayActiveListing(listing, input, new Date(observedAt)).decision === "accepted")
+  let uniqueJanFallbackUsed = false
 
   for (const listing of listings) {
     const key = ebaySourceRecordKey(listing.itemId)
@@ -644,6 +649,17 @@ async function scanJob(
             siblingJans: release.siblingJans,
           })
         }
+      } catch (error) {
+        sourceErrors.push(`ITEM_DETAILS_${listing.itemId}:${shortError(error)}`)
+      }
+    }
+
+    const identity = { jan: release.barcodeJan, janIsUnique: release.janIsUnique, siblingJans: release.siblingJans }
+    if (!hasTitleExactOffer && !uniqueJanFallbackUsed && canTryMini4wdUniqueJanFallback(classification, listing, input, identity, new Date(observedAt))) {
+      uniqueJanFallbackUsed = true
+      try {
+        const details = await fetchEbayActiveItemDetails(listing.itemId, listing.marketplace)
+        if (details) classification = refineMini4wdUniqueJanFallback(classification, listing, input, identity, details, new Date(observedAt))
       } catch (error) {
         sourceErrors.push(`ITEM_DETAILS_${listing.itemId}:${shortError(error)}`)
       }
@@ -727,11 +743,11 @@ async function scanJob(
       condition: listing.condition,
       sellerFingerprint: listing.seller ? `ebay:${listing.seller}` : null,
       decision: "accepted",
-      reasonCodes: guard.reasonCodes,
+      reasonCodes: [...classification.reasonCodes, ...guard.reasonCodes],
     })
     if (options.dryRun) continue
 
-    const candidateId = await upsertCandidate(client, { job, release, listing, decision: "accepted", reasonCodes: guard.reasonCodes, observedAt })
+    const candidateId = await upsertCandidate(client, { job, release, listing, decision: "accepted", reasonCodes: [...classification.reasonCodes, ...guard.reasonCodes], observedAt })
     const shippingEUR = italyShipping == null ? null : italyShipping === 0 ? 0 : shippingFx?.amountEUR ?? null
     await repo.upsertOfferState({
       candidateId,

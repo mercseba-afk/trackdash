@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import {
   buildEbayBrowseQuery,
   classifyEbayActiveListing,
+  canTryMini4wdUniqueJanFallback,
+  refineMini4wdUniqueJanFallback,
   dedupeEbayListings,
   refineMini4wdSharedItemListingWithItemDetails,
 } from "../lib/market/automation/ebay-browse-adapter.ts"
@@ -341,6 +343,26 @@ ok("lifecycle never touches a listing owned by another Release", () => {
   ]), [])
 })
 
+const avante = {itemNumber:"94626", editionName:"Avante Mk.II Black Special", releaseYear:2007, itemNumberIsShared:false}
+const avanteListing = {title:"Tamiya Avante Mk II Black Special Mini 4WD PRO MS Chassis Model Kit NIB", condition:"New",conditionId:"1000",itemEndDate:null}
+const avanteIdentity={jan:"4950344946266",janIsUnique:true,siblingJans:["4950344946266"]}
+const avanteDetails={itemId:"v1|188437489265|0",legacyItemId:"188437489265",title:avanteListing.title,gtin:avanteIdentity.jan,brand:"Tamiya",mpn:"94626000",localizedAspects:[]}
+const rejectedAvante=classifyEbayActiveListing(avanteListing,avante)
+ok("missing title code is rescued by exact unique GTIN, brand and matching edition",()=>{
+  assert.equal(canTryMini4wdUniqueJanFallback(rejectedAvante,avanteListing,avante,avanteIdentity),true)
+  assert.equal(refineMini4wdUniqueJanFallback(rejectedAvante,avanteListing,avante,avanteIdentity,avanteDetails).decision,"accepted")
+})
+ok("fallback never accepts mismatched GTIN, brand or MPN",()=>{
+  for(const d of [{...avanteDetails,gtin:"4950344946259"},{...avanteDetails,brand:"Unknown"},{...avanteDetails,mpn:"94665"}])
+    assert.equal(refineMini4wdUniqueJanFallback(rejectedAvante,avanteListing,avante,avanteIdentity,d).decision,"rejected")
+})
+ok("fallback excludes conflicting code, replicas, parts, bundles, used and nonunique JAN",()=>{
+  for(const listing of [{...avanteListing,title:avanteListing.title+" 94665"},{...avanteListing,title:avanteListing.title+" replica"},{...avanteListing,title:avanteListing.title+" body only"},{...avanteListing,title:avanteListing.title+" bundle"},{...avanteListing,conditionId:"3000"}])
+    assert.equal(canTryMini4wdUniqueJanFallback(rejectedAvante,listing,avante,avanteIdentity),false)
+  assert.equal(canTryMini4wdUniqueJanFallback(rejectedAvante,avanteListing,avante,{...avanteIdentity,janIsUnique:false}),false)
+  assert.equal(canTryMini4wdUniqueJanFallback(rejectedAvante,avanteListing,{...avante,itemNumberIsShared:true},avanteIdentity),false)
+})
+
 console.log(`${passed} passed, 0 failed`)
 console.log("EBAY BROWSE ADAPTER TEST PASSED")
 
@@ -535,3 +557,4 @@ try {
   }
 }
 console.log('EBAY TRANSPORT AND SANDBOX ISOLATION TESTS PASSED')
+
