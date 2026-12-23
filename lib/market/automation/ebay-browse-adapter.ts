@@ -119,10 +119,79 @@ export function ebayCandidateIdentityEvidence(title: string, itemNumber: string,
     evidence.push("verified_endpoint_match")
     if (reasonCodes.includes("TITLE_CODE_ABSENT_VERIFIED_JAN")) evidence.push("edition_name_exact")
   }
+  if (reasonCodes.includes("MAIN_ORIGINAL_EDITION_EXACT")) evidence.push("edition_name_exact","release_year_stated","verified_endpoint_match")
   return evidence
 }
 
+// Only reviewed, published main vintage Releases qualify for generation-aware
+// matching without a unique JAN. Shared item numbers alone remain ambiguous.
+const mainOriginalProfiles = [
+  ["18014",1988,"Avante Jr.","Avante Jr"],
+  ["18506",1989,"Avante Jr. Black Special (1989 Original)","Avante Jr Black Special"],
+  ["18012",1988,"Dash-1 Emperor — 1988 Original (Oshika Type 1)","Dash 1 Emperor"],
+  ["18025",1990,"Dash-1 Emperor — 1990 Original (Type 3)","Dash 1 Emperor"],
+  ["18019",1989,"Dash-3 Shooting Star — 1989 Original (Ondawara Type 3)","Dash 3 Shooting Star"],
+  ["18038",1992,"Proto Emperor ZX (1992 Original)","Proto Emperor ZX"],
+  ["18017",1989,"Rising Bird — 1989 Original (Japan / Type 3)","Rising Bird"],
+  ["18007",1987,"Super Dragon Jr. — 1987 Standard / Later Production","Super Dragon Jr"],
+  ["18008",1987,"Thunder Dragon Jr. — 1987 Original (Oshika 5-digit No.18008)","Thunder Dragon Jr"],
+  ["18009",1988,"Thunder Shot Jr. — 1988 Original","Thunder Shot Jr"],
+] as const
+
+function mainOriginalProfile(input: EbayReleaseSearchInput) {
+  return input.itemNumberIsShared ? mainOriginalProfiles.find(([code,year,name]) =>
+    code === input.itemNumber && year === input.releaseYear && name === input.editionName) : undefined
+}
+
+function originalTitleMatches(title: string, input: EbayReleaseSearchInput): boolean {
+  const profile = mainOriginalProfile(input)
+  if (!profile || !containsToken(title, profile[0]) || !containsToken(title, String(profile[1]))) return false
+  const normalized = normalizeText(title)
+  const years = title.match(/\b(?:19|20)\d{2}\b/g) ?? []
+  if (years.some(year => year !== String(profile[1]))) return false
+  if ((title.match(/\b\d{5}\b/g) ?? []).some(code => code !== profile[0])) return false
+  if (/\b(?:reissue|reproduction|reprint|rerelease|re release|reissued|replica|memorial|premium|anniversary|commemorative|custom|modified|promotional|mrc|lightning racers|shonen jump|tkc|nuremberg|re edition|re editioned|reproduction|built|assembled|used|parts|body only|box only|empty box|junk|lot)\b/.test(normalized)) return false
+  if (profile[0] !== "18506" && /\b(?:black special|special edition|limited edition)\b/.test(normalized)) return false
+  if (profile[0] === "18008" && containsToken(title,"2908")) return false
+  if (profile[0] === "18007" && containsToken(title,"2907")) return false
+  const model = normalizeText(profile[3]).replace(/^dash \d /, "").replace(/\bjr\b/g, "").trim()
+  return model.split(" ").every(token => new RegExp(`\\b${token}\\b`).test(normalized))
+}
+
+export function canTryMainOriginalEdition(
+  initial: EbayListingDecision,
+  listing: Pick<EbayBrowseListing,"title"|"condition"|"conditionId"|"itemEndDate">,
+  input: EbayReleaseSearchInput,
+): boolean {
+  return initial.decision === "needs_review"
+    && initial.reasonCodes.includes("SHARED_ITEM_NUMBER_REQUIRES_RELEASE_REVIEW")
+    && listing.conditionId === "1000" && originalTitleMatches(listing.title,input)
+}
+
+export function refineMainOriginalEdition(
+  initial: EbayListingDecision,
+  listing: Pick<EbayBrowseListing,"title"|"condition"|"conditionId"|"itemEndDate">,
+  input: EbayReleaseSearchInput,
+  details: EbayBrowseItemDetails,
+  now = new Date(),
+  identity?: Mini4wdSharedReleaseIdentity,
+): EbayListingDecision {
+  if (!canTryMainOriginalEdition(initial,listing,input) || normalizeText(details.brand ?? "") !== "tamiya") return initial
+  if (!details.title || !originalTitleMatches(details.title,input) ||
+      !canTryMainOriginalEdition(classifyEbayActiveListing({...listing,title:details.title},input,now),{...listing,title:details.title},input)) return initial
+  const mpn = normalizeIdentifier(details.mpn ?? "")
+  if (mpn && /^\d+$/.test(mpn) && mpn !== input.itemNumber && mpn !== input.itemNumber+"000") return initial
+  if (identity?.siblingJans.some(jan => jan !== identity.jan && structuredValuesContain(structuredIdentityValues(details), jan))) return initial
+  const manufacturingYears = details.localizedAspects.filter(aspect => /^(year manufactured|year of manufacture|manufacturing year|manufacture year)$/.test(normalizeText(aspect.name)))
+  if (manufacturingYears.some(aspect => aspect.value.trim() !== String(input.releaseYear))) return initial
+  const generationMarker = /\b(?:original|vintage|oshika|ondawara)\b/
+  if (!manufacturingYears.length && !(generationMarker.test(normalizeText(listing.title)) && generationMarker.test(normalizeText(details.title)))) return initial
+  return {decision:"accepted",reasonCodes:["MAIN_ORIGINAL_EDITION_EXACT"]}
+}
+
 export function buildEbayBrowseQuery(input: EbayReleaseSearchInput): string {
+  const original = mainOriginalProfile(input)
+  if (original) return `Tamiya ${original[0]} ${original[3]} ${original[1]}`
   // Item number is the strongest universal key. Edition name is included to
   // improve eBay relevance, but matching remains fail-closed after retrieval.
   const edition = input.editionName

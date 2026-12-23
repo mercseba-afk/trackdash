@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import {
   buildEbayBrowseQuery,
   classifyEbayActiveListing,
+  canTryMainOriginalEdition,
+  refineMainOriginalEdition,
   ebayCandidateIdentityEvidence,
   canTryMini4wdUniqueJanFallback,
   refineMini4wdUniqueJanFallback,
@@ -30,6 +32,32 @@ ok("candidate evidence uses canonical database values and does not invent an ite
   assert.deepEqual(ebayCandidateIdentityEvidence("Tamiya 195467 Dyna-Hawk", "95467", []), [])
   assert.deepEqual(ebayCandidateIdentityEvidence("Tamiya 95467 Dyna-Hawk", "95467", ["JAN_ITEM_DETAILS_EXACT"]), ["item_number_exact", "verified_endpoint_match"])
   assert.deepEqual(ebayCandidateIdentityEvidence("Tamiya Dyna-Hawk", "95467", ["JAN_ITEM_DETAILS_EXACT", "TITLE_CODE_ABSENT_VERIFIED_JAN"]), ["verified_endpoint_match", "edition_name_exact"])
+})
+
+ok("shared main original requires exact model, numeric code, edition year and structured brand", () => {
+  const input = {itemNumber:"18014",editionName:"Avante Jr.",releaseYear:1988,itemNumberIsShared:true}
+  const listing = {title:"Tamiya Avante Jr 18014 1988 Original",condition:"New",conditionId:"1000",itemEndDate:null}
+  const details = {itemId:"v1|123456789|0",legacyItemId:null,title:listing.title,brand:"Tamiya",gtin:null,mpn:"18014",localizedAspects:[]}
+  const initial = classifyEbayActiveListing(listing,input)
+  assert.equal(buildEbayBrowseQuery(input),"Tamiya 18014 Avante Jr 1988")
+  assert.equal(initial.decision,"needs_review")
+  assert.equal(canTryMainOriginalEdition(initial,listing,input),true)
+  const accepted = refineMainOriginalEdition(initial,listing,input,details)
+  assert.equal(accepted.decision,"accepted")
+  assert.deepEqual(ebayCandidateIdentityEvidence(listing.title,"18014",accepted.reasonCodes),["item_number_exact","edition_name_exact","release_year_stated","verified_endpoint_match"])
+  for (const title of ["Tamiya Avante Jr 18014","Tamiya Avante Jr 18014 1988 2024 reissue","Tamiya Avante Jr 18014 1988 Memorial","Tamiya Avante Jr 18014 1988 Black Special","Tamiya Avante 1988 18014 18506","Tamiya Rising Bird 1988 18014","Tamiya Avante Jr 18014 1988 box only"]) {
+    const row = {...listing,title}
+    assert.equal(canTryMainOriginalEdition(classifyEbayActiveListing(row,input),row,input),false,title)
+  }
+  assert.equal(refineMainOriginalEdition(initial,listing,input,{...details,brand:"Other"}).decision,"needs_review")
+  assert.equal(refineMainOriginalEdition(initial,listing,input,{...details,mpn:"18506"}).decision,"needs_review")
+  assert.equal(refineMainOriginalEdition(initial,listing,input,{...details,localizedAspects:[{name:"Year Manufactured",value:"2024"}]}).decision,"needs_review")
+  assert.equal(refineMainOriginalEdition(initial,listing,input,{...details,gtin:"4950344080878"},new Date(),{jan:null,janIsUnique:false,siblingJans:["4950344080878"]}).decision,"needs_review")
+  const yearOnly = {...listing,title:"Tamiya Avante Jr 18014 1988"}
+  assert.equal(refineMainOriginalEdition(initial,yearOnly,input,{...details,title:yearOnly.title}).decision,"needs_review")
+  assert.equal(refineMainOriginalEdition(initial,yearOnly,input,{...details,title:yearOnly.title,localizedAspects:[{name:"Year Manufactured",value:"1988"}]}).decision,"accepted")
+  assert.equal(canTryMainOriginalEdition(initial,{...listing,conditionId:null},input),false)
+  assert.equal(canTryMainOriginalEdition(initial,listing,{...input,editionName:"Avante Jr. (2024 Reissue)"}),false)
 })
 
 ok("query leads with Tamiya and exact item number", () => {

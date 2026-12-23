@@ -7,6 +7,8 @@ import { MarketR3Repository } from "@/lib/market/pipeline/market-r3-repository"
 import { recomputeReleaseMarketSignal } from "@/lib/market/pipeline/market-r3-service"
 import {
   classifyEbayActiveListing,
+  canTryMainOriginalEdition,
+  refineMainOriginalEdition,
   ebayCandidateIdentityEvidence,
   canTryMini4wdUniqueJanFallback,
   refineMini4wdUniqueJanFallback,
@@ -618,6 +620,7 @@ async function scanJob(
   // At most one extra detail request per job, only when no title-exact offer exists.
   const hasTitleExactOffer = listings.some(listing => classifyEbayActiveListing(listing, input, new Date(observedAt)).decision === "accepted")
   let uniqueJanFallbackUsed = false
+  let mainOriginalDetailsUsed = false
 
   for (const listing of listings) {
     const key = ebaySourceRecordKey(listing.itemId)
@@ -661,6 +664,17 @@ async function scanJob(
       try {
         const details = await fetchEbayActiveItemDetails(listing.itemId, listing.marketplace)
         if (details) classification = refineMini4wdUniqueJanFallback(classification, listing, input, identity, details, new Date(observedAt))
+      } catch (error) {
+        sourceErrors.push(`ITEM_DETAILS_${listing.itemId}:${shortError(error)}`)
+      }
+    }
+    // At most one extra details request for a reviewed original generation.
+    // Never use this fallback on uniquely barcoded shared releases.
+    if (!release.janIsUnique && !mainOriginalDetailsUsed && canTryMainOriginalEdition(classification, listing, input)) {
+      mainOriginalDetailsUsed = true
+      try {
+        const details = await fetchEbayActiveItemDetails(listing.itemId, listing.marketplace)
+        if (details) classification = refineMainOriginalEdition(classification, listing, input, details, new Date(observedAt), identity)
       } catch (error) {
         sourceErrors.push(`ITEM_DETAILS_${listing.itemId}:${shortError(error)}`)
       }
