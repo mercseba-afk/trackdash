@@ -175,7 +175,7 @@ const publicProjection = fs.readFileSync("lib/market/public.ts", "utf8")
 if (!publicProjection.includes("historicalAskItemEUR: histItem") ||
     !publicProjection.includes("historicalAskObservedAt: historicalOffer") ||
     !publicProjection.includes("nowMs - checkedMs <= 180 * DAY_MS") ||
-    !publicProjection.includes("observedOffer ? null : [...observedOffers]")) {
+    !publicProjection.includes("observedOffer ? null : [...observedOffers, ...(historicalFallback ? [historicalFallback] : [])]")) {
   errors.push("Dated historical ASK must survive active offer TTL separately, with a strict 180-day evidence horizon")
 }
 if (!marketOverview.includes("bg-muted/30") ||
