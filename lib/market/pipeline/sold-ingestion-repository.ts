@@ -29,7 +29,11 @@ function fail(error: { message?: string } | null, context: string): void {
 }
 
 export class SupabaseSoldIngestionStore implements SoldIngestionStore {
-  constructor(private readonly client: SupabaseClient = createAdminClient()) {}
+  private readonly client: SupabaseClient
+
+  constructor(client: SupabaseClient = createAdminClient()) {
+    this.client = client
+  }
 
   async getSourceBySlug(slug: string): Promise<SoldIngestionSourceRow | null> {
     const { data, error } = await this.client
@@ -106,48 +110,64 @@ export class SupabaseSoldIngestionStore implements SoldIngestionStore {
   }
 
   async upsertCandidate(draft: SoldIngestionCandidateDraft): Promise<SoldIngestionCandidateRow> {
-    const now = new Date().toISOString()
-    const { data, error } = await this.client
+    // Set both observation timestamps on insert: a database now() default for
+    // first_observed_at is later than the observation sent by the caller.
+    const { data: prior, error: priorError } = await this.client
       .from("market_candidates")
-      .upsert(
-        {
-          source_id: draft.sourceId,
-          source_record_key: draft.sourceRecordKey,
-          external_listing_id: draft.externalListingId,
-          original_source: draft.originalSource,
-          original_record_id: draft.originalRecordId,
-          listing_url: draft.listingUrl,
-          title_raw: draft.titleRaw,
-          item_number_observed: draft.itemNumberObserved,
-          possible_release_ids: draft.possibleReleaseIds,
-          resolved_release_id: draft.resolvedReleaseId,
-          price: draft.price,
-          currency: draft.currency,
-          shipping_cost: draft.shippingCost,
-          shipping_basis: draft.shippingBasis,
-          observation_type: draft.observationType,
-          condition_raw: draft.conditionRaw,
-          condition: draft.condition,
-          inner_bags_sealed: draft.innerBagsSealed,
-          box_condition: draft.boxCondition,
-          is_complete: draft.isComplete,
-          is_lot: draft.isLot,
-          quantity: draft.quantity,
-          match_confidence: draft.matchConfidence,
-          match_evidence: draft.matchEvidence,
-          seller_fingerprint: draft.sellerFingerprint,
-          evidence_group_key: draft.evidenceGroupKey,
-          sold_on: draft.soldOn,
-          observed_at: draft.observedAt,
-          decision: draft.decision,
-          reason_codes: draft.reasonCodes,
-          needs_revalidation: draft.needsRevalidation,
-          raw_payload: draft.rawPayload,
-          last_observed_at: draft.observedAt,
-          updated_at: now,
-        },
-        { onConflict: "source_id,source_record_key" },
-      )
+      .select("id,first_observed_at,last_observed_at")
+      .eq("source_id", draft.sourceId)
+      .eq("source_record_key", draft.sourceRecordKey)
+      .maybeSingle()
+    fail(priorError, "load existing SOLD observation times")
+
+    const observedMs = Date.parse(draft.observedAt)
+    if (!Number.isFinite(observedMs)) throw new Error("Invalid SOLD observation timestamp")
+    const lastObservedAt = prior && Date.parse(prior.last_observed_at) > observedMs
+      ? prior.last_observed_at : draft.observedAt
+
+    const payload = {
+      source_id: draft.sourceId,
+      source_record_key: draft.sourceRecordKey,
+      external_listing_id: draft.externalListingId,
+      original_source: draft.originalSource,
+      original_record_id: draft.originalRecordId,
+      listing_url: draft.listingUrl,
+      title_raw: draft.titleRaw,
+      item_number_observed: draft.itemNumberObserved,
+      possible_release_ids: draft.possibleReleaseIds,
+      resolved_release_id: draft.resolvedReleaseId,
+      price: draft.price,
+      currency: draft.currency,
+      shipping_cost: draft.shippingCost,
+      shipping_basis: draft.shippingBasis,
+      observation_type: draft.observationType,
+      condition_raw: draft.conditionRaw,
+      condition: draft.condition,
+      inner_bags_sealed: draft.innerBagsSealed,
+      box_condition: draft.boxCondition,
+      is_complete: draft.isComplete,
+      is_lot: draft.isLot,
+      quantity: draft.quantity,
+      match_confidence: draft.matchConfidence,
+      match_evidence: draft.matchEvidence,
+      seller_fingerprint: draft.sellerFingerprint,
+      evidence_group_key: draft.evidenceGroupKey,
+      sold_on: draft.soldOn,
+      observed_at: draft.observedAt,
+      decision: draft.decision,
+      reason_codes: draft.reasonCodes,
+      needs_revalidation: draft.needsRevalidation,
+      raw_payload: draft.rawPayload,
+      last_observed_at: lastObservedAt,
+      updated_at: new Date().toISOString(),
+    }
+    const table = this.client.from("market_candidates")
+    // Do not overwrite the original first_observed_at on retry. An insert race
+    // or a concurrent change is returned as a retryable error by the batch.
+    const write = prior
+      ? table.update(payload).eq("id", prior.id).eq("last_observed_at", prior.last_observed_at)
+      : table.insert({ ...payload, first_observed_at: draft.observedAt })
+    const { data, error } = await write
       .select("id,decision,resolved_release_id,needs_revalidation")
       .single()
     fail(error, "upsert SOLD candidate")
