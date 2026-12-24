@@ -1,4 +1,4 @@
-# Reviewed SOLD post-discovery batch (not deployed)
+# Reviewed SOLD post-discovery batch
 
 The existing canonical SOLD ingestion is retained, including its source, identity,
 condition, FX and deduplication rules. The new server-only
@@ -9,8 +9,7 @@ been confirmed; it does not authorize or automate eBay discovery and does not
 expose an HTTP endpoint. Never pass account credentials or private content that
 is not authorized for retention.
 
-The repository resolves item codes against current public AND non-public
-catalog releases with one bounded catalog lookup. Ambiguous identities, draft
+The repository resolves item codes against public and non-public Mini 4WD releases with bounded catalog lookups; unpublished families cannot promote evidence. Ambiguous identities, draft
 generations and old originals lacking generation evidence are retained as
 non-valuation review candidates if their minimal fields are valid. Each result
 includes the original pending row for controlled follow-up, including isolated
@@ -28,8 +27,15 @@ editions, conflict, preservation of prior verified data, idempotent retry,
 isolation after partial failure, and source/batch limits. Tests use an in-memory
 store, no real eBay calls or production writes.
 
-Remaining before activation: full project typecheck/build, integration test in
-a non-production database using the real revalidation trigger, connect a
-trusted administrative caller to the server-only function, and confirm
-permission to reuse the source in the intended valuation application.
-No live endpoint, scheduled import or production data change is included.
+The admin SOLD audit exposes a small batch input using the existing admin and
+AAL2 gate. It accepts up to 10 individual verified eBay sales at a time and
+requires explicit confirmation of authorized source use. It derives the
+existing ebay-ended listing key, excludes ASK records from SOLD duplicate
+detection, returns per-row results, and queues existing canonical recomputes.
+The input remains available for targeted retries. Currency is normalized by
+the existing FX resolver. No external scraping, scheduled import, or new
+service is introduced. Seller identifiers must be optional pseudonymous hashes,
+and raw exports are not retained.
+
+Before accepting real observations, confirm source reuse rights. Full
+typecheck/build and deployment verification are required before release.

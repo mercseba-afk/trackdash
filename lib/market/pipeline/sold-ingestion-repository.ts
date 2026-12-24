@@ -95,6 +95,7 @@ export class SupabaseSoldIngestionStore implements SoldIngestionStore {
       .eq("original_source", input.originalSource)
       .eq("original_record_id", input.originalRecordId)
       .eq("decision", "accepted")
+      .in("observation_type", ["sold_confirmed", "marketplace_sold", "auction_awarded"])
       .limit(1)
 
     if (input.excludeCandidateId) query = query.neq("id", input.excludeCandidateId)
@@ -292,8 +293,19 @@ export async function ingestCanonicalReviewedSoldBatch(
   const client = createAdminClient()
   let catalog: ReviewedSoldCatalogRow[] = []
   if (numbers.length) {
+    const { data: category, error: categoryError } = await client.from("categories")
+      .select("id").eq("slug", "mini4wd").maybeSingle()
+    fail(categoryError, "load Mini 4WD category")
+    if (!category) throw new Error("MINI4WD_CATEGORY_NOT_FOUND")
+    const { data: products, error: productError } = await client.from("products")
+      .select("id,metadata").eq("category_id", category.id)
+    fail(productError, "load Mini 4WD products")
+    const productIds = (products ?? []).map(row => row.id)
+    const publishedProducts = new Set((products ?? []).filter(row => row.metadata?.launch_status === "available").map(row => row.id))
+    if (!productIds.length) throw new Error("MINI4WD_PRODUCTS_NOT_FOUND")
     const { data, error } = await client.from("product_releases")
-      .select("id,item_number,edition_name,release_year,release_type,edition_type,chassis,color,is_original,catalog_visibility")
+      .select("id,product_id,item_number,edition_name,release_year,release_type,edition_type,chassis,color,is_original,catalog_visibility")
+      .in("product_id", productIds)
       .in("item_number", numbers)
     fail(error, "load SOLD batch release identities")
     catalog = (data ?? []).map(row => ({
@@ -306,7 +318,7 @@ export async function ingestCanonicalReviewedSoldBatch(
       chassis: row.chassis,
       color: row.color,
       isOriginal: row.is_original === true,
-      catalogVisibility: row.catalog_visibility,
+      catalogVisibility: publishedProducts.has(row.product_id) ? row.catalog_visibility : "research_only",
     }))
   }
   return ingestReviewedSoldBatchWithStore(rows, catalog, new SupabaseSoldIngestionStore(client), options)

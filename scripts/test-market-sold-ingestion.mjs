@@ -75,6 +75,7 @@ class FakeSoldStore {
       if (
         row.id !== excludeCandidateId &&
         row.decision === "accepted" &&
+        ["sold_confirmed", "marketplace_sold", "auction_awarded"].includes(row.observationType) &&
         row.originalSource === originalSource &&
         row.originalRecordId === originalRecordId
       ) {
@@ -537,6 +538,114 @@ await test("unconfirmed source and oversized batches stop before writes", async 
   await assert.rejects(() => ingestReviewedSoldBatchWithStore(Array(51).fill(batchSale()), batchCatalog, store, { sourceUseConfirmed: true }), /BATCH_TOO_LARGE/)
   assert.equal(store.candidates.size, 0)
 })
+
+
+const { parseReviewedEbaySoldInput } = await import("../lib/market/pipeline/reviewed-sold-input.ts")
+const { readFileSync } = await import("node:fs")
+await test("admin manual import is bounded, validated and uses canonical listing identity", async () => {
+  const row = {listingId:"123456789012",marketplace:"EBAY_IT", itemNumber:"19431",
+    title:"Tamiya 19431 Magnum Saber Premium Super II",soldOn:"2026-09-01",price:25,currency:"EUR",
+    soldStateVerified:true,packagingVerified:true,isComplete:true,isLot:false,quantity:1,
+    condition:"new_complete_unbuilt",saleMechanism:"fixed_price"}
+  const date=new Date("2026-09-30T12:00:00Z")
+  const parse=(rows,confirmed=true)=>parseReviewedEbaySoldInput(JSON.stringify(rows),confirmed,date)
+  assert.throws(()=>parse([row],false),/autorizzato/)
+  assert.throws(()=>parse(Array(11).fill(row)),/1 a 10/)
+  for(const bad of [{soldOn:"2026-10-01"},{quantity:2},{packagingVerified:false},{price:-1},{listingId:"bad"},{shippingBasis:"included_exact"}]) assert.throws(()=>parse([{...row,...bad}]),/Riga 1/)
+  const parsed=parse([row])[0]
+  assert.equal(parsed.sourceRecordKey,"ebay-ended:123456789012")
+  assert.equal(parsed.originalSource,"EBAY_IT")
+  assert.equal(parsed.originalRecordId,row.listingId)
+  assert.equal(parsed.rawPayload,undefined)
+  const store=new FakeSoldStore()
+  store.candidates.set("existing-ask",{id:"ask1",originalSource:"EBAY_IT",originalRecordId:row.listingId,observationType:"active_listing",decision:"accepted"})
+  const outcome=await ingestReviewedSoldBatchWithStore([parsed],batchCatalog,store,{sourceUseConfirmed:true,now:date})
+  assert.equal(outcome[0].status,"promoted")
+  assert.equal(store.points.size,1)
+  const replay=await ingestReviewedSoldBatchWithStore([parsed],batchCatalog,store,{sourceUseConfirmed:true,now:date})
+  assert.equal(replay[0].result.pricePointId,outcome[0].result.pricePointId)
+  assert.equal(store.points.size,1)
+  // Real repository filter must distinguish completed sales from active listings.
+  assert.match(readFileSync(new URL("../lib/market/pipeline/sold-ingestion-repository.ts",import.meta.url),"utf8"),
+    /\.eq\("decision", "accepted"\)\s*\.in\("observation_type", \["sold_confirmed", "marketplace_sold", "auction_awarded"\]\)/)
+  const adminAction=readFileSync(new URL("../lib/actions/admin.ts",import.meta.url),"utf8")
+  assert.match(adminAction,/export async function importAdminReviewedSoldAction\([^)]*\) \{\s*await requireAdmin\(\)/)
+})
+await test("simulated manual scan: match, import, queue, compute, reject overlap, retry, and preserve collection ASK", async () => {
+  const { selectCurrentSoldEvidence } = await import("../lib/market/pipeline/sold-selection.ts")
+  const { computeCurrentMarketSignal } = await import("../lib/market/pipeline/market-model.ts")
+  const { applyPublicMarketPublicationPolicy } = await import("../lib/market/pipeline/market-publication-policy.ts")
+  const { sealedCollectionReference } = await import("../lib/market/collection-valuation.ts")
+  const asOfDate = "2026-12-24"
+  const store = new FakeSoldStore()
+  const catalog = [...batchCatalog, { ...batchCatalog[1], id: "r3", releaseYear: 2024,
+    editionName: "Avante Jr. 2024 Reissue", releaseType: "reissue", isOriginal: false }]
+  store.releases.add("r3")
+  const aggregate = [{stableId:"avante-history",sourceId:"src-ebay",averagePriceEUR:18,salesCount:5,sellerCount:3,
+    periodStart:"2026-09-01",periodEnd:"2026-11-30",grain:"rolling_window",evidenceGrade:"indicative",attributionStatus:"release_exact"}]
+  const opts = {sourceUseConfirmed:true,now:new Date(asOfDate+"T12:00:00Z")}
+  const sale = (key, price, soldOn, extra={}) => batchSale({sourceRecordKey:key, originalRecordId:key,
+    price,soldOn,observedAt:asOfDate+"T12:00:00Z", shippingBasis:"excluded",
+    sellerFingerprint:"test:"+key, ...extra})
+  const avante = (key,price,day,extra={})=>sale(key,price,day,{itemNumberObserved:"18014",
+    titleRaw:"Tamiya 18014 Avante Jr. 1988 Type 2",...extra})
+  const rows=[
+    sale("first",20,"2026-12-20"),
+    avante("new-1",30,"2026-12-15"),
+    sale("duplicate",20,"2026-12-20",{originalRecordId:"first"}),
+    avante("ambiguous",45,"2026-12-16",{titleRaw:"Tamiya 18014 Avante Jr. Type 2"}),
+    avante("overlap",55,"2026-11-30"),
+    avante("fail",29,"2026-12-17"),
+    avante("new-2",32,"2026-12-18"),
+  ]
+  const original=store.upsertPricePoint.bind(store)
+  let failed=false
+  store.upsertPricePoint=async draft=>{
+    if(draft.price===29&&!failed){failed=true;throw Error("synthetic transport error")}
+    return original(draft)
+  }
+  const calculate=(releaseId)=>{
+    // Simulate the read side of the recompute worker using only saved eligible points.
+    const granular=[...store.points.values()].filter(p=>p.releaseId===releaseId&&p.valuationEligible&&!p.needsRevalidation)
+      .map(p=>({stableId:p.id,sourceId:p.sourceId,averagePriceEUR:p.marketPriceEUR,salesCount:1,
+        sellerCount:1,periodStart:p.soldOn,periodEnd:p.soldOn,grain:"event",evidenceGrade:p.evidenceGrade}))
+    const historical=releaseId==="r2"?aggregate:[]
+    const selected=selectCurrentSoldEvidence({granular,aggregate:historical,asOfDate})
+    const computed=computeCurrentMarketSignal({offers:[],soldEvidence:selected,asOfDate})
+    const pub=applyPublicMarketPublicationPolicy(computed,selected,asOfDate,historical)
+    return {selected:selected.map(x=>x.stableId),soldUnits:pub.soldUnits,soldAnchorEUR:pub.soldAnchorEUR,marketValueEUR:pub.marketValueEUR}
+  }
+  const baseline=calculate("r2")
+  assert.equal(baseline.soldUnits,5)
+  assert.equal(baseline.marketValueEUR,18)
+  const outcomes=await ingestReviewedSoldBatchWithStore(rows,catalog,store,opts)
+  assert.deepEqual(outcomes.map(x=>x.status),["promoted","promoted","duplicate","needs_review","promoted","retryable_error","promoted"])
+  assert.equal(store.points.size,4)
+  assert.equal(store.recompute.length,4)
+  assert.ok(outcomes[3].reviewCandidateId)
+  assert.equal(calculate("r3").soldUnits,0)
+  const first=calculate("r1")
+  assert.equal(first.soldUnits,1)
+  assert.equal(first.soldAnchorEUR,20)
+  const updated=calculate("r2")
+  assert.equal(updated.soldUnits,7)
+  assert.ok(updated.marketValueEUR>baseline.marketValueEUR)
+  const retry=await ingestReviewedSoldBatchWithStore([outcomes[5].pending],catalog,store,opts)
+  assert.equal(retry[0].status,"promoted")
+  const final=calculate("r2")
+  assert.equal(final.soldUnits,8)
+  const beforeReplay=store.points.size
+  await ingestReviewedSoldBatchWithStore([rows[0],rows[1],rows[6]],catalog,store,opts)
+  assert.equal(store.points.size,beforeReplay)
+  assert.deepEqual(calculate("r2"),final)
+  // Catalog and collection use separate SOLD and ASK references.
+  const snapshot=(v)=>({valueEUR:v.marketValueEUR,soldAnchorEUR:v.soldAnchorEUR,soldUnits:v.soldUnits,startingItemPriceEUR:24,currentAskOrigin:"eu"})
+  assert.equal(sealedCollectionReference(snapshot(baseline))?.valueEUR,24)
+  assert.equal(sealedCollectionReference(snapshot(final))?.valueEUR,24)
+  console.log("SIMULATED SCAN RESULTS",JSON.stringify({outcomes:outcomes.map((o,i)=>[rows[i].sourceRecordKey,o.status]),
+    first,baseline,updated,final,retry:retry[0].status,points:store.points.size,collectionAskEUR:24}))
+})
+
 
 console.log(`${passed} passed, 0 failed`)
 console.log("MARKET SOLD INGESTION TEST PASSED")

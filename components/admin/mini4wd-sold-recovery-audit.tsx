@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { BadgeCheck, ChartNoAxesColumnIncreasing, RefreshCw } from "lucide-react"
-import { getAdminMini4wdSoldRecoveryAction } from "@/lib/actions/admin"
+import { getAdminMini4wdSoldRecoveryAction, importAdminReviewedSoldAction } from "@/lib/actions/admin"
 import type { Mini4wdSoldRecoveryReport, Mini4wdSoldRecoveryRow } from "@/lib/market/automation/sold-recovery-report"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -27,6 +27,27 @@ export function Mini4wdSoldRecoveryAudit({ refreshKey = 0 }: { refreshKey?: numb
   const [loading, setLoading] = React.useState(true)
   const [reload, setReload] = React.useState(0)
   const [group, setGroup] = React.useState<"multiple" | "single">("multiple")
+  const [soldJson, setSoldJson] = React.useState("")
+  const [sourceConfirmed, setSourceConfirmed] = React.useState(false)
+  const [importing, setImporting] = React.useState(false)
+  const [importError, setImportError] = React.useState<string | null>(null)
+  const [importResults, setImportResults] = React.useState<Awaited<ReturnType<typeof importAdminReviewedSoldAction>>>([])
+
+  async function importSold() {
+    setImporting(true)
+    setImportError(null)
+    setImportResults([])
+    try {
+      setImportResults(await importAdminReviewedSoldAction(soldJson, sourceConfirmed))
+      setSourceConfirmed(false)
+      setReload(i => i + 1)
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : "Importazione non disponibile")
+    } finally {
+      setImporting(false)
+    }
+  }
+
 
   React.useEffect(() => {
     let live = true
@@ -71,6 +92,28 @@ export function Mini4wdSoldRecoveryAudit({ refreshKey = 0 }: { refreshKey?: numb
         </Button>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
+        <details className="rounded-lg border border-border/70 p-3">
+          <summary className="cursor-pointer text-sm font-medium">Importa vendite concluse verificate</summary>
+          <div className="mt-3 flex flex-col gap-3">
+            <label htmlFor="reviewed-sold-json" className="text-sm">Riferimenti JSON (massimo 10 vendite)</label>
+            <textarea id="reviewed-sold-json" rows={6} value={soldJson} disabled={importing} onChange={event => setSoldJson(event.target.value)} className="w-full rounded-md border bg-background p-2 text-xs font-mono" placeholder='[{"listingId":"…","marketplace":"EBAY_IT","itemNumber":"…","title":"…","soldOn":"YYYY-MM-DD","price":0,"currency":"EUR","soldStateVerified":true,"packagingVerified":true,"isComplete":true,"isLot":false,"quantity":1,"condition":"new_complete_unbuilt","saleMechanism":"fixed_price"}]' />
+            <label className="flex items-start gap-2 text-xs">
+              <input type="checkbox" checked={sourceConfirmed} disabled={importing} onChange={event => setSourceConfirmed(event.target.checked)} />
+              <span>Confermo che i riferimenti sono verificati e autorizzati per l'utilizzo su TrackDash.</span>
+            </label>
+            <Button size="sm" disabled={importing || !sourceConfirmed || !soldJson.trim()} onClick={importSold}>
+              {importing ? "Importazione…" : "Importa e accoda ricalcolo"}
+            </Button>
+            {importError ? <p role="alert" className="text-sm text-destructive">{importError}</p> : null}
+            {importResults.length ? <ul aria-live="polite" className="space-y-1 text-xs">
+              {importResults.map((result, index) => <li key={result.sourceRecordKey + ":" + index}>
+                {result.sourceRecordKey}: {result.status === "promoted" ? "Acquisita · ricalcolo in coda" : result.status === "duplicate" ? "Duplicato" : result.status === "needs_review" ? "Da verificare" : result.status === "retryable_error" ? "Da ritentare" : "Non idonea"}
+                {result.reasonCodes.length ? " · " + result.reasonCodes.join(", ") : ""}
+              </li>)}
+            </ul> : null}
+          </div>
+        </details>
+
         {error ? <p className="text-sm text-destructive">Audit non disponibile: {error}</p> : null}
         {report ? (
           <>
