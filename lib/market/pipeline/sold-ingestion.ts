@@ -176,6 +176,7 @@ export interface SoldIngestionCandidateRow {
 export interface SoldIngestionStore {
   getSourceBySlug(slug: string): Promise<SoldIngestionSourceRow | null>
   releaseExists(releaseId: string): Promise<boolean>
+  hasPricePointForCandidate?(candidateId: string): Promise<boolean>
   findCandidate(sourceId: string, sourceRecordKey: string): Promise<SoldIngestionCandidateRow | null>
   findAcceptedOriginalDuplicate(input: {
     originalSource: string
@@ -586,3 +587,4 @@ export async function runSoldResearchAdapterWithStore(
 
   return summary
 }
+

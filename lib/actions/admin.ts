@@ -13,6 +13,8 @@ import { deleteUserAndOwnedStorage } from "@/lib/account/delete-user"
 import { runExactPageMarketScanBatch } from "@/lib/market/automation/worker"
 import { runEbayActiveMarketScanBatch } from "@/lib/market/automation/ebay-worker"
 import { runMarketRecomputeBatch } from "@/lib/market/automation/recompute-worker"
+import { ingestCanonicalReviewedSoldBatch } from "@/lib/market/pipeline/sold-ingestion-repository"
+import { parseReviewedEbaySoldInput } from "@/lib/market/pipeline/reviewed-sold-input"
 import { getMini4wdSoldRecoveryReport } from "@/lib/market/automation/sold-recovery-report"
 
 const USERNAME_RE = /^[A-Za-z0-9._-]+$/
@@ -159,4 +161,17 @@ export async function runAdminMarketRefreshAction() {
 export async function getAdminMini4wdSoldRecoveryAction() {
   await requireAdmin()
   return getMini4wdSoldRecoveryReport()
+}
+
+
+// Same admin and AAL2 gate as the existing market controls.
+export async function importAdminReviewedSoldAction(json: string, sourceUseConfirmed: boolean) {
+  await requireAdmin()
+  const rows = parseReviewedEbaySoldInput(json, sourceUseConfirmed)
+  const outcomes = await ingestCanonicalReviewedSoldBatch(rows, { sourceUseConfirmed: true })
+  return outcomes.map(({ sourceRecordKey, status, reasonCodes, result, reviewCandidateId }) => ({
+    sourceRecordKey, status, reasonCodes,
+    recomputeQueued: result?.recomputeQueued ?? false,
+    reviewCandidateId: reviewCandidateId ?? null,
+  }))
 }
