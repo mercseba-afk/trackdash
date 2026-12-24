@@ -253,19 +253,28 @@ export class SupabaseSoldIngestionStore implements SoldIngestionStore {
     condition: MarketCondition,
     dirtyAt: string,
   ): Promise<void> {
-    const { error } = await this.client
+    // The active SOLD price-point trigger writes the queue in the same DB
+    // transaction. Do not write to the restricted queue or reset a worker lock.
+    const { data: queued, error } = await this.client
       .from("market_recompute_queue")
-      .upsert(
-        {
-          release_id: releaseId,
-          condition,
-          dirty_at: dirtyAt,
-          available_at: dirtyAt,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "release_id,condition" },
-      )
-    fail(error, "enqueue SOLD market recompute")
+      .select("release_id")
+      .eq("release_id", releaseId)
+      .eq("condition", condition)
+      .maybeSingle()
+    fail(error, "verify SOLD market recompute queue")
+    if (queued) return
+
+    // The scheduled worker may already have consumed the queue.
+    const { data: signal, error: signalError } = await this.client
+      .from("market_release_signals")
+      .select("computed_at")
+      .eq("release_id", releaseId)
+      .eq("condition", condition)
+      .maybeSingle()
+    fail(signalError, "verify SOLD market recompute completion")
+    if (!signal || Date.parse(signal.computed_at) < Date.parse(dirtyAt)) {
+      throw new Error("SOLD market recompute not queued or completed")
+    }
   }
 }
 

@@ -718,6 +718,36 @@ await test("SOLD repository explicitly initializes observation dates and preserv
   assert.equal(row.last_observed_at, "2026-12-24T16:35:00Z")
 })
 
+await test("SOLD repository confirms the atomic queue without writing or resetting a lock", async () => {
+  const { SupabaseSoldIngestionStore } = await import("../lib/market/pipeline/sold-ingestion-repository.ts")
+  let queued = true
+  let computed = "2026-12-24T17:00:00Z"
+  const tables = []
+  const client = {
+    from(table) {
+      tables.push(table)
+      const query = {
+        select() { return this },
+        eq() { return this },
+        async maybeSingle() {
+          return { data: table === "market_recompute_queue"
+            ? queued ? { release_id: "r1" } : null
+            : { computed_at: computed }, error: null }
+        },
+      }
+      return query
+    },
+  }
+  const store = new SupabaseSoldIngestionStore(client)
+  await store.enqueueRecompute("r1", "new_complete_unbuilt", "2026-12-24T18:00:00Z")
+  assert.deepEqual(tables, ["market_recompute_queue"])
+  queued = false
+  await assert.rejects(() => store.enqueueRecompute("r1", "new_complete_unbuilt", "2026-12-24T18:00:00Z"), /not queued or completed/)
+  computed = "2026-12-24T18:01:00Z"
+  await store.enqueueRecompute("r1", "new_complete_unbuilt", "2026-12-24T18:00:00Z")
+  assert.match(readFileSync(new URL("../lib/actions/admin.ts", import.meta.url), "utf8"), /after\(async \(\) => \{[\s\S]*?runMarketRecomputeBatch\(queuedCount\)/)
+})
+
 console.log(`${passed} passed, 0 failed`)
 console.log("MARKET SOLD INGESTION TEST PASSED")
 

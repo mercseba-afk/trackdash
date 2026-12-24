@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { after } from "next/server"
 import { requireAdmin } from "@/lib/admin/access"
 import type {
   AccountPlan,
@@ -169,6 +170,20 @@ export async function importAdminReviewedSoldAction(json: string, sourceUseConfi
   await requireAdmin()
   const rows = parseReviewedEbaySoldInput(json, sourceUseConfirmed)
   const outcomes = await ingestCanonicalReviewedSoldBatch(rows, { sourceUseConfirmed: true })
+  const queuedCount = outcomes.filter(outcome => outcome.result?.recomputeQueued).length
+  if (queuedCount > 0) {
+    // Start the existing bounded recompute worker after a successful import.
+    // The durable queue remains the fallback if this request is interrupted;
+    // the regular scanner schedule and its provider budgets are unchanged.
+    after(async () => {
+      try {
+        const report = await runMarketRecomputeBatch(queuedCount)
+        if (report.failed) console.error("[sold-import-recompute]", { failed: report.failed })
+      } catch (error) {
+        console.error("[sold-import-recompute]", error instanceof Error ? error.message : "RECOMPUTE_FAILED")
+      }
+    })
+  }
   return outcomes.map(({ sourceRecordKey, status, reasonCodes, result, reviewCandidateId }) => ({
     sourceRecordKey, status, reasonCodes,
     recomputeQueued: result?.recomputeQueued ?? false,
