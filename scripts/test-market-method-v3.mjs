@@ -519,5 +519,50 @@ ok("two storefronts of one European merchant still count as one independent refe
   assert.equal(result.marketValueEUR, null)
 })
 
+ok("new individual SOLD after a selected rolling window updates an already valued release", () => {
+  const aggregate = [sold({ id: "rolling", price: 18, count: 5, sellerCount: 3,
+    start: "2026-07-01", end: "2026-08-31", grain: "rolling_window", attributionStatus: "release_exact" })]
+  const event = (id, price, date) => sold({ id, price, count: 1, start: date, end: date, grain: "event", grade: "verified", sellerCount: 1 })
+  const baseline = publish(selectCurrentSoldEvidence({ granular: [], aggregate, asOfDate }))
+  const granular = [event("overlap", 40, "2026-08-20"), event("boundary", 40, "2026-08-31"),
+    event("new-1", 30, "2026-09-01"), event("new-2", 32, "2026-09-02")]
+  const selected = selectCurrentSoldEvidence({ granular, aggregate, asOfDate })
+  assert.deepEqual(selected.map(row => row.stableId), ["rolling", "new-1", "new-2"])
+  const updated = publish(selected)
+  assert.equal(baseline.soldUnits, 5)
+  assert.equal(updated.soldUnits, 7)
+  assert.equal(baseline.marketValueEUR, 18)
+  assert.ok(updated.marketValueEUR > baseline.marketValueEUR)
+  const refreshed = [{ ...aggregate[0], stableId: "refreshed", periodEnd: "2026-09-02", salesCount: 7 }]
+  const refreshedSelection = selectCurrentSoldEvidence({ granular, aggregate: refreshed, asOfDate })
+  assert.deepEqual(refreshedSelection.map(row => row.stableId), ["refreshed"])
+  assert.equal(publish(refreshedSelection).soldUnits, 7)
+})
+
+ok("monthly history admits only subsequent events, while other sources remain independent", () => {
+  const aggregate = [
+    sold({ id: "july", price: 20, count: 3, start: "2026-07-01", end: "2026-07-31", grain: "monthly" }),
+    sold({ id: "august", price: 21, count: 3, start: "2026-08-01", end: "2026-08-31", grain: "monthly" }),
+  ]
+  const event = (id, date, sourceId = "ebay-pr") => sold({ id, price: 25, count: 1, start: date, end: date, grain: "event", sourceId })
+  const granular = [event("old", "2026-06-30"), event("same-day", "2026-08-31"),
+    event("new", "2026-09-01"), event("other-source", "2026-08-31", "another-source"),
+    event("future", "2026-09-19"), event("expired", "2025-08-01", "another-source")]
+  const selected = selectCurrentSoldEvidence({ granular, aggregate, asOfDate })
+  assert.deepEqual(selected.map(row => row.stableId), ["july", "august", "new", "other-source"])
+  assert.equal(publish(selected).soldUnits, 8)
+})
+
+ok("broad history fallback admits subsequent current events without overlapping historical sales", () => {
+  const aggregate = [sold({ id: "history", price: 20, count: 10, start: "2024-01-01", end: "2026-08-31", sellerCount: 5 })]
+  const granular = [
+    sold({ id: "already-covered", price: 25, count: 1, start: "2026-08-31", end: "2026-08-31", grain: "event" }),
+    sold({ id: "after-history", price: 26, count: 1, start: "2026-09-01", end: "2026-09-01", grain: "event" }),
+  ]
+  const selected = selectCurrentSoldEvidence({ granular, aggregate, asOfDate })
+  assert.deepEqual(selected.map(row => row.stableId), ["history", "after-history"])
+  assert.equal(publish(selected).soldUnits, 11)
+})
+
 console.log(`${passed} passed, 0 failed`)
 console.log("MARKET METHOD V4 TEST PASSED")

@@ -103,9 +103,8 @@ export function selectCurrentSoldEvidence(input: {
   }
 
   const chosen: SoldMarketEvidence[] = []
-  const aggregateSources = new Set<string>()
 
-  for (const [sourceId, rows] of bySource) {
+  for (const rows of bySource.values()) {
     const currentMonthly = rows
       .filter(
         (row) =>
@@ -120,7 +119,6 @@ export function selectCurrentSoldEvidence(input: {
       const selected = totalSales(latestSix) >= 3 ? latestSix : currentMonthly.slice(-12)
       if (selected.length) {
         chosen.push(...selected)
-        aggregateSources.add(sourceId)
       }
       continue
     }
@@ -128,7 +126,6 @@ export function selectCurrentSoldEvidence(input: {
     const currentRolling = chooseRollingWindow(rows, input.asOfDate)
     if (currentRolling) {
       chosen.push(preserveKnownSingleSellerConcentration(currentRolling, rows))
-      aggregateSources.add(sourceId)
       continue
     }
 
@@ -139,7 +136,6 @@ export function selectCurrentSoldEvidence(input: {
     const historicalFallback = !latestMonthly ? chooseHistoricalFallback(rows, input.asOfDate) : null
     if (historicalFallback) {
       chosen.push(historicalFallback)
-      aggregateSources.add(sourceId)
       continue
     }
 
@@ -148,20 +144,29 @@ export function selectCurrentSoldEvidence(input: {
       const selected = currentMonthly.slice(-6)
       if (selected.length) {
         chosen.push(...selected)
-        aggregateSources.add(sourceId)
       }
     }
   }
 
-  // Granular completed sales from sources without an aggregate summary remain
-  // first-class evidence only while they are current. Old transactions remain
-  // in history and can support analytics, but cannot drag today's headline down.
+  // A selected aggregate may already contain individual sales through its
+  // period end (including that day). Add only current events strictly after
+  // the latest selected aggregate for the same source. Events inside or before
+  // the covered period stay out of the headline; they remain stored as history.
+  const aggregateEndBySource = new Map<string, string>()
+  for (const row of chosen) {
+    const previousEnd = aggregateEndBySource.get(row.sourceId)
+    if (previousEnd == null || row.periodEnd > previousEnd) {
+      aggregateEndBySource.set(row.sourceId, row.periodEnd)
+    }
+  }
+
   chosen.push(
-    ...input.granular.filter(
-      (row) =>
-        !aggregateSources.has(row.sourceId) &&
-        canFeedCurrentSoldAnchor(row, input.asOfDate),
-    ),
+    ...input.granular.filter((row) => {
+      const coveredThrough = aggregateEndBySource.get(row.sourceId)
+      return row.periodEnd <= input.asOfDate &&
+        canFeedCurrentSoldAnchor(row, input.asOfDate) &&
+        (coveredThrough == null || row.periodStart > coveredThrough)
+    }),
   )
   return chosen
 }
