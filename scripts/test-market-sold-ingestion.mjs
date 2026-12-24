@@ -647,6 +647,77 @@ await test("simulated manual scan: match, import, queue, compute, reject overlap
 })
 
 
+
+await test("SOLD repository explicitly initializes observation dates and preserves them on replay", async () => {
+  // Load the actual repository with its privileged client factory disabled.
+  // This is a local PostgREST-shaped fixture, never a production DB connection.
+  const hook = `
+    export async function resolve(specifier, context, nextResolve) {
+      if (context.parentURL?.endsWith("/sold-ingestion-repository.ts")) {
+        if (specifier === "server-only") return { url: "data:text/javascript,export%20{}", shortCircuit: true }
+        if (specifier === "@/lib/supabase/admin") return {
+          url: "data:text/javascript,export%20function%20createAdminClient()%7Bthrow%20Error('fixture%20must%20inject%20client')%7D",
+          shortCircuit: true
+        }
+      }
+      return nextResolve(specifier, context)
+    }
+  `
+  register("data:text/javascript," + encodeURIComponent(hook), import.meta.url)
+  const { SupabaseSoldIngestionStore } = await import("../lib/market/pipeline/sold-ingestion-repository.ts")
+  let row = null
+  let inserts = 0
+  let updates = 0
+  const client = {
+    from(table) {
+      assert.equal(table, "market_candidates")
+      let operation = "read", payload, filters = []
+      const query = {
+        select() { return this },
+        eq(key, value) { filters.push([key, value]); return this },
+        insert(value) { operation = "insert"; payload = value; return this },
+        update(value) { operation = "update"; payload = value; return this },
+        async maybeSingle() { return { data: row ? { ...row } : null, error: null } },
+        async single() {
+          if (operation === "insert") {
+            assert.equal(row, null, "must not insert a duplicate")
+            assert.ok(payload.first_observed_at, "explicit first observation required")
+            inserts++
+            row = { id: "c1", ...payload }
+          } else {
+            assert.equal(operation, "update")
+            assert.equal(Object.hasOwn(payload, "first_observed_at"), false)
+            assert.ok(filters.some(([k,v]) => k === "last_observed_at" && v === row.last_observed_at))
+            updates++
+            Object.assign(row, payload)
+          }
+          assert.ok(Date.parse(row.last_observed_at) >= Date.parse(row.first_observed_at),
+            "market_candidates_observation_time_check")
+          return { data: { ...row }, error: null }
+        },
+      }
+      return query
+    },
+  }
+  const store = new SupabaseSoldIngestionStore(client)
+  // Reuse a full canonical fixture draft instead of inventing a database record.
+  const memory = new FakeSoldStore()
+  await ingestSoldObservationWithStore(fixedSale({ observedAt: "2026-12-24T16:30:00Z" }), memory,
+    { mode: "manual", fxResolver })
+  const draft = [...memory.candidates.values()][0]
+  const first = await store.upsertCandidate(draft)
+  assert.equal(row.first_observed_at, draft.observedAt)
+  assert.equal(row.last_observed_at, draft.observedAt)
+  const later = await store.upsertCandidate({ ...draft, observedAt: "2026-12-24T16:35:00Z" })
+  const stale = await store.upsertCandidate({ ...draft, observedAt: "2026-12-24T16:32:00Z" })
+  assert.equal(first.id, later.id)
+  assert.equal(first.id, stale.id)
+  assert.equal(inserts, 1)
+  assert.equal(updates, 2)
+  assert.equal(row.first_observed_at, draft.observedAt)
+  assert.equal(row.last_observed_at, "2026-12-24T16:35:00Z")
+})
+
 console.log(`${passed} passed, 0 failed`)
 console.log("MARKET SOLD INGESTION TEST PASSED")
 
