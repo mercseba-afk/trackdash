@@ -17,7 +17,7 @@ import {
   currentOfferExpiryAtMs,
 } from "@/lib/market/pipeline/market-publication-policy"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { getCollectorSoldTrendComparison, type CollectorSoldTrendComparison } from "@/lib/market/collector-sold-trend-comparison"
+import { compareSoldMonths, soldComparisonPercent, type CollectorSoldTrendComparison } from "@/lib/market/collector-sold-trend-comparison"
 import { classifyOfferOrigin } from "@/lib/market/offer-origin"
 import { withCatalogAskingReference } from "@/lib/market/collection-valuation"
 import { representativeAskingMedian } from "@/lib/market/representative-asking"
@@ -155,50 +155,22 @@ async function listSafeMarketContextEvidence(
 }
 
 
-interface StoredTrendAuditRow {
-  release_id: string
-  captured_at: string
-  raw_payload: unknown
-}
-
-// Source-owned, read-only provenance. Never disclose raw audit payloads to the
-// client; project only two verified sold-window averages and sample sizes.
-// This filters to explicitly documented trends instead of guessing baselines
-// from a current Market Value or an unrelated active asking price.
-async function listCollectorTrendAuditRows(releaseIds?: string[]): Promise<StoredTrendAuditRow[]> {
-  if (releaseIds && !releaseIds.length) return []
-  const client = createAdminClient()
-  let query = client
-    .from("market_aggregate_observations")
-    .select("release_id,captured_at,raw_payload")
-    .eq("condition", "new_complete_unbuilt")
-    .eq("attribution_status", "release_exact")
-    .not("raw_payload->trend_evidence", "is", null)
-  if (releaseIds?.length) query = query.in("release_id", releaseIds)
-  const { data, error } = await query
-  if (error) throw new Error(`load verified collector-trend provenance: ${error.message}`)
-  return (data ?? []) as StoredTrendAuditRow[]
-}
-
+// Use the already-loaded canonical monthly SOLD points. Old audit percentages
+// remain in the database as history but never masquerade as current movement.
 function publishedSoldTrendComparison(
   signal: MarketReleaseSignal | null | undefined,
-  audits: StoredTrendAuditRow[],
+  rows: MarketReleaseMonthlySignal[],
 ): CollectorSoldTrendComparison | null {
-  if (!signal || signal.trendBasis !== "sold" || signal.trendPercent == null) return null
-  const trend = {
-    percent: numberOrNull(signal.trendPercent),
-    windowMonths: signal.trendWindowMonths,
-    basis: signal.trendBasis,
-    updatedAt: signal.trendUpdatedAt instanceof Date
-      ? signal.trendUpdatedAt.toISOString()
-      : signal.trendUpdatedAt ? String(signal.trendUpdatedAt) : null,
-  } as const
-
-  for (const row of audits) {
-    const valid = getCollectorSoldTrendComparison(row.raw_payload, row.captured_at, trend)
-    if (valid) return valid
-  }
-  return null
+  if (!signal) return null
+  const computed = new Date(signal.computedAt).getTime()
+  if (!Number.isFinite(computed)) return null
+  return compareSoldMonths(rows.filter((row) =>
+    new Date(row.computedAt).getTime() >= computed
+  ).map((row) => ({
+    month: monthKey(row.month),
+    soldAnchorEUR: Number(row.soldAnchorEUR),
+    salesCount: row.soldUnits,
+  })), Date.now())
 }
 
 interface RecentSoldActivity {
@@ -432,23 +404,10 @@ export function toPublicMarketSignalView(
     recentSoldUnits3m: recentSoldActivity?.units ?? null,
     recentSoldPeriodStart: recentSoldActivity?.periodStart ?? null,
     recentSoldPeriodEnd: recentSoldActivity?.periodEnd ?? null,
-    trendPercent: numberOrNull(signal.trendPercent),
-    trendWindowMonths:
-      signal.trendWindowMonths === 1 ||
-      signal.trendWindowMonths === 3 ||
-      signal.trendWindowMonths === 6 ||
-      signal.trendWindowMonths === 12
-        ? signal.trendWindowMonths
-        : null,
-    trendBasis:
-      signal.trendBasis === "sold" || signal.trendBasis === "market_value"
-        ? signal.trendBasis
-        : null,
-    trendUpdatedAt: signal.trendUpdatedAt instanceof Date
-      ? signal.trendUpdatedAt.toISOString()
-      : signal.trendUpdatedAt
-        ? String(signal.trendUpdatedAt)
-        : null,
+    trendPercent: soldTrendComparison ? soldComparisonPercent(soldTrendComparison) : null,
+    trendWindowMonths: soldTrendComparison?.windowMonths ?? null,
+    trendBasis: soldTrendComparison ? "sold" : null,
+    trendUpdatedAt: soldTrendComparison?.capturedAt ?? null,
     soldTrendComparison,
     askTrendPercent: numberOrNull(signal.askTrendPercent),
     askTrendWindowDays:
@@ -466,12 +425,11 @@ export function toPublicMarketSignalView(
 export async function getPublicMarketSignalForRelease(
   releaseId: string,
 ): Promise<ReleaseMarketSignalView | null> {
-  const [row, monthlyRows, observedOffers, contextRows, trendAuditRows, reserveOffers, historicalRows] = await Promise.all([
+  const [row, monthlyRows, observedOffers, contextRows, reserveOffers, historicalRows] = await Promise.all([
     getMarketSignalForRelease(releaseId),
-    getMarketMonthlySignalsForRelease(releaseId, undefined, 6),
+    getMarketMonthlySignalsForRelease(releaseId, undefined, 12),
     listCurrentObservedOffers([releaseId]),
     listSafeMarketContextEvidence([releaseId]),
-    listCollectorTrendAuditRows([releaseId]),
     listRecentRetailReserveOffers([releaseId]).catch(() => []),
     listHistoricalObservedOffers([releaseId]),
   ])
@@ -480,7 +438,7 @@ export async function getPublicMarketSignalForRelease(
     deriveRecentSoldActivity(monthlyRows),
     observedOffers,
     contextRows[0]?.evidenceCount ?? 0,
-    publishedSoldTrendComparison(row, trendAuditRows),
+    publishedSoldTrendComparison(row, monthlyRows),
     reserveOffers,
     historicalRows.find((historical) => historical.releaseId === releaseId) ?? null,
   )
@@ -493,12 +451,11 @@ export async function getPublicMarketSignalMap(
   // cache the full map independently from exact Release views: after a market
   // recompute, Catalog, Collection, Dashboard, Scanner and Release detail must
   // all resolve the same market_release_signals state.
-  const [rows, monthlyRows, observedOffers, contextRows, trendAuditRows, reserveOffers, historicalRows] = await Promise.all([
+  const [rows, monthlyRows, observedOffers, contextRows, reserveOffers, historicalRows] = await Promise.all([
     listMarketSignals(releaseIds),
     listMarketMonthlySignals(releaseIds),
     listCurrentObservedOffers(releaseIds),
     listSafeMarketContextEvidence(releaseIds),
-    listCollectorTrendAuditRows(releaseIds),
     listRecentRetailReserveOffers(releaseIds).catch(() => []),
     listHistoricalObservedOffers(releaseIds),
   ])
@@ -519,12 +476,6 @@ export async function getPublicMarketSignalMap(
 
   const historicalByRelease = new Map(historicalRows.map((row) => [row.releaseId, row]))
   const contextByRelease = new Map(contextRows.map((row) => [row.releaseId, row.evidenceCount]))
-  const trendsByRelease = new Map<string, StoredTrendAuditRow[]>()
-  for (const row of trendAuditRows) {
-    const bucket = trendsByRelease.get(row.release_id) ?? []
-    bucket.push(row)
-    trendsByRelease.set(row.release_id, bucket)
-  }
   const result: ReleaseMarketSignalMap = {}
   const reservesByRelease = new Map<string, RecentRetailReserveOffer[]>()
   for (const offer of reserveOffers) {
@@ -541,7 +492,7 @@ export async function getPublicMarketSignalMap(
       recentSoldActivity,
       releaseObservedOffers,
       contextByRelease.get(row.releaseId) ?? 0,
-      publishedSoldTrendComparison(row, trendsByRelease.get(row.releaseId) ?? []),
+      publishedSoldTrendComparison(row, monthlyByRelease.get(row.releaseId) ?? []),
       reservesByRelease.get(row.releaseId) ?? [],
       historicalByRelease.get(row.releaseId) ?? null,
     )

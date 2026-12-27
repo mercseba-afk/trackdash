@@ -547,31 +547,29 @@ export class MarketR3Repository {
     condition: MarketCondition,
     signal: MarketSignalDraft,
   ): Promise<void> {
-    for (const point of signal.monthlyTrend) {
-      const { error } = await this.client
-        .from("market_release_monthly_signals")
-        .upsert(
-          {
-            release_id: releaseId,
-            condition,
-            month: `${point.month}-01`,
-            market_regime: "secondary_market_driven",
-            market_value_eur: point.soldAnchorEUR,
-            retail_anchor_eur: null,
-            active_anchor_eur: null,
-            sold_anchor_eur: point.soldAnchorEUR,
-            sold_units: point.salesCount,
-            retail_source_count: 0,
-            active_offer_count: 0,
-            confidence_score: Math.min(70, 20 + Math.round(Math.log2(point.salesCount + 1) * 10)),
-            algorithm_version: "r3",
-            market_method_version: "v3",
-            computed_at: new Date().toISOString(),
-          },
-          { onConflict: "release_id,condition,month" },
-        )
-      fail(error, "upsert R3 monthly sold signal")
-    }
+    if (!signal.monthlyTrend.length) return
+    const computedAt = new Date().toISOString()
+    const { error } = await this.client.from("market_release_monthly_signals").upsert(
+      signal.monthlyTrend.map((point) => ({
+        release_id: releaseId,
+        condition,
+        month: `${point.month}-01`,
+        market_regime: "secondary_market_driven",
+        market_value_eur: point.soldAnchorEUR,
+        retail_anchor_eur: null,
+        active_anchor_eur: null,
+        sold_anchor_eur: point.soldAnchorEUR,
+        sold_units: point.salesCount,
+        retail_source_count: 0,
+        active_offer_count: 0,
+        confidence_score: Math.min(70, 20 + Math.round(Math.log2(point.salesCount + 1) * 10)),
+        algorithm_version: "r3",
+        market_method_version: "v3",
+        computed_at: computedAt,
+      })),
+      { onConflict: "release_id,condition,month" },
+    )
+    fail(error, "upsert R3 monthly sold signal")
   }
 
   async upsertScanQueue(draft: ScanQueueDraft): Promise<void> {

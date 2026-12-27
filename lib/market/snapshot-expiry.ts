@@ -1,6 +1,7 @@
 import type { ReleaseMarketSignalMap, ReleaseMarketSignalView } from "./view-types"
 
 import { withCatalogAskingReference } from "./collection-valuation.ts"
+import { soldTrendDeadline } from "./collector-sold-trend-comparison.ts"
 
 const HISTORICAL_ASK_MAX_AGE_MS = 180 * 86_400_000
 
@@ -17,7 +18,7 @@ function historicalDeadline(signal: ReleaseMarketSignalView): number | null {
 /** Read-only safety boundary for cached/offline snapshots, NOT a price engine.
  * When any offer expires, the median/counts cannot be recomputed from a public
  * summary. Remove current-offer claims until the canonical server projection
- * succeeds. Keep MV/SOLD/trend and a dated, observed single quote as history.
+ * succeeds. Keep MV/SOLD and a dated observed single quote as history; expire trends separately.
  */
 export function expirePublicMarketSignals(signals: ReleaseMarketSignalMap, now = Date.now()): ReleaseMarketSignalMap {
   let result = signals
@@ -52,6 +53,11 @@ export function expirePublicMarketSignals(signals: ReleaseMarketSignalMap, now =
         currentOfferCount: 0, activeOfferCount: 0, retailSourceCount: 0,
       }
     }
+    const trendExpiry = soldTrendDeadline(signal.soldTrendComparison)
+    if (trendExpiry != null && now > trendExpiry) {
+      signal = { ...signal, trendPercent: null, trendWindowMonths: null,
+        trendBasis: null, trendUpdatedAt: null, soldTrendComparison: null }
+    }
     const historicalExpiry = historicalDeadline(signal)
     if (historicalExpiry != null && now > historicalExpiry) {
       signal = {
@@ -74,6 +80,7 @@ export function nextPublicMarketExpiry(signals: ReleaseMarketSignalMap): number 
   const deadlines = Object.values(signals).flatMap((signal) => [
     signal.offersValidUntil == null ? null : Date.parse(signal.offersValidUntil),
     historicalDeadline(signal),
+    soldTrendDeadline(signal.soldTrendComparison),
     signal.collectionAskValidUntil == null ? null : Date.parse(signal.collectionAskValidUntil),
   ]).filter((value): value is number => value != null && Number.isFinite(value))
   return deadlines.length ? Math.min(...deadlines) : null
