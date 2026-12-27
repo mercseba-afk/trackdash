@@ -3,7 +3,6 @@ import "server-only"
 import type { MarketCondition } from "./types"
 import {
   applyAskTrend,
-  applyPersistentCollectorTrend,
   computeCurrentMarketSignal,
   type MarketSignalDraft,
 } from "./market-model"
@@ -14,6 +13,8 @@ import {
 import { MarketR3Repository } from "./market-r3-repository"
 import { selectCurrentSoldEvidence } from "./sold-selection"
 import { buildTrackDashMonthlySaleEvidence, loadConfirmedTrackDashSales } from "./trackdash-sales"
+import { buildExternalMonthlySoldEvidence, uniqueMonthlySoldEvidence } from "./external-monthly-sold"
+import { compareSoldMonths, soldComparisonPercent } from "../collector-sold-trend-comparison"
 
 export async function recomputeReleaseMarketSignal(
   releaseId: string,
@@ -23,13 +24,12 @@ export async function recomputeReleaseMarketSignal(
 ): Promise<MarketSignalDraft> {
   const asOfDate = now.toISOString().slice(0, 10)
 
-  const [offers, granularExternal, aggregate, trackDashSales, askSnapshots, persistedTrend] = await Promise.all([
+  const [offers, granularExternal, aggregate, trackDashSales, askSnapshots] = await Promise.all([
     repo.listCurrentOffers(releaseId, condition),
     repo.listGranularSoldEvidence(releaseId, condition),
     repo.listAggregateSoldEvidence(releaseId, condition),
     loadConfirmedTrackDashSales(releaseId, condition),
     repo.listAskSnapshots(releaseId, condition),
-    repo.getCollectorTrend(releaseId, condition),
   ])
 
   // Confirmed bilateral TrackDash sales are first-class completed-sale evidence.
@@ -51,10 +51,11 @@ export async function recomputeReleaseMarketSignal(
   // TrackDash confirmed events also become chronological monthly evidence for
   // trend once a calendar month is complete. This lets real in-app transactions
   // affect direction over time without inventing a percentage from offers/asks.
-  const monthlySoldEvidence = [
+  const monthlySoldEvidence = uniqueMonthlySoldEvidence([
     ...aggregate.filter((row) => row.grain === "monthly"),
     ...buildTrackDashMonthlySaleEvidence(trackDashSales),
-  ]
+    ...buildExternalMonthlySoldEvidence(granularExternal, aggregate, asOfDate),
+  ])
 
   const computedSignal = computeCurrentMarketSignal({
     offers: freshOffers,
@@ -75,7 +76,14 @@ export async function recomputeReleaseMarketSignal(
     aggregate.filter((row) => row.grain === "full_history"),
   )
   const askSignal = applyAskTrend(publishedSignal, askSnapshots, asOfDate)
-  const signal = applyPersistentCollectorTrend(askSignal, persistedTrend, now.toISOString())
+  const comparison = compareSoldMonths(askSignal.monthlyTrend, now.getTime())
+  const signal: MarketSignalDraft = {
+    ...askSignal,
+    trendPercent: comparison ? soldComparisonPercent(comparison) : null,
+    trendWindowMonths: comparison?.windowMonths ?? null,
+    trendBasis: comparison ? "sold" : null,
+    trendUpdatedAt: comparison?.capturedAt ?? null,
+  }
 
   await repo.upsertReleaseSignal(releaseId, condition, signal)
   await repo.upsertMonthlySoldSignals(releaseId, condition, signal)

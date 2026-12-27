@@ -499,7 +499,7 @@ if (collectionScreen.includes('it ? "Pagato" : "Paid"') ||
 }
 const publicMarketProjection = fs.readFileSync("lib/market/public.ts", "utf8")
 if (!publicMarketProjection.includes("publishedSoldTrendComparison(") ||
-    !publicMarketProjection.includes("listCollectorTrendAuditRows(") ||
+    !publicMarketProjection.includes("compareSoldMonths(") ||
     !publicMarketProjection.includes("soldTrendComparison,")) {
   errors.push("Public market projection must expose only provenance-validated SOLD comparison windows")
 }

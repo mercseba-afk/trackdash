@@ -73,3 +73,58 @@ export function getCollectorSoldTrendComparison(
     capturedAt,
   }
 }
+
+
+export type SoldTrendMonth = { month: string; soldAnchorEUR: number; salesCount: number }
+export const SOLD_TREND_MAX_AGE_MS = 90 * 86_400_000
+
+/** Compare two non-overlapping calendar windows from observed SOLD only.
+ * Missing months are unknown, not zero sales. Require at least three observed
+ * sales in each window and a completed, recent latest month. */
+export function compareSoldMonths(points: SoldTrendMonth[], now: number): CollectorSoldTrendComparison | null {
+  const valid = new Map<number, SoldTrendMonth>()
+  for (const point of points) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(point.month) ||
+      !Number.isFinite(point.soldAnchorEUR) || point.soldAnchorEUR <= 0 ||
+      !Number.isInteger(point.salesCount) || point.salesCount <= 0) continue
+    const [year, month] = point.month.split("-").map(Number)
+    const end = Date.UTC(year, month, 1) - 1
+    if (end >= now) continue
+    const index = year * 12 + month - 1
+    if (valid.has(index)) return null // ambiguous duplicate month
+    valid.set(index, point)
+  }
+  if (!valid.size) return null
+  const latest = Math.max(...valid.keys())
+  const end = Date.UTC(Math.floor(latest / 12), latest % 12 + 1, 1) - 1
+  if (now - end > SOLD_TREND_MAX_AGE_MS) return null
+  function window(from: number, to: number) {
+    const rows = [...valid.entries()].filter(([index]) => index >= from && index <= to).map(([, row]) => row)
+    const count = rows.reduce((sum, row) => sum + row.salesCount, 0)
+    // Keep established sqrt-volume weighting of monthly SOLD anchors.
+    const weight = rows.reduce((sum, row) => sum + Math.sqrt(row.salesCount), 0)
+    const value = rows.reduce((sum, row) => sum + row.soldAnchorEUR * Math.sqrt(row.salesCount), 0) / weight
+    return { count, average: Math.round(value * 100) / 100 }
+  }
+  for (const months of [3, 1] as const) {
+    const recent = window(latest - months + 1, latest)
+    const previous = window(latest - 2 * months + 1, latest - months)
+    if (recent.count < 3 || previous.count < 3 || previous.average <= 0) continue
+    return {
+      previousAverageEUR: previous.average, recentAverageEUR: recent.average,
+      previousSaleCount: previous.count, recentSaleCount: recent.count,
+      windowMonths: months, capturedAt: new Date(end).toISOString(),
+    }
+  }
+  return null
+}
+
+export function soldComparisonPercent(comparison: CollectorSoldTrendComparison): number {
+  return Math.round((comparison.recentAverageEUR / comparison.previousAverageEUR - 1) * 10000) / 100
+}
+
+export function soldTrendDeadline(comparison: CollectorSoldTrendComparison | null | undefined): number | null {
+  if (!comparison) return null
+  const end = Date.parse(comparison.capturedAt)
+  return Number.isFinite(end) ? end + SOLD_TREND_MAX_AGE_MS : 0
+}

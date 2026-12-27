@@ -238,7 +238,7 @@ export function CollectionScreen({ catalogProducts }: { catalogProducts: Product
                         </Link>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge variant="secondary" className="h-5 rounded-full px-2 text-[9px] font-medium">{conditionLabel(entry.item.condition, it)}</Badge>
-                          {entry.marketSignal?.soldUnits != null && entry.marketSignal.soldUnits > 0 ? (
+                          {entry.item.condition === "Sealed" && entry.marketSignal?.soldUnits != null && entry.marketSignal.soldUnits > 0 ? (
                             <Badge variant="secondary" className="h-5 rounded-full bg-emerald-50 px-2 text-[9px] font-semibold text-emerald-800">
                               {entry.marketSignal.soldUnits} {it ? (entry.marketSignal.soldUnits === 1 ? "vendita" : "vendite") : (entry.marketSignal.soldUnits === 1 ? "sale" : "sales")}
                             </Badge>
@@ -322,7 +322,7 @@ function CollectionMarketValue({ entry, it }: { entry: EnrichedCollectionItem; i
           </strong>
           <p className="mt-0.5 text-[10px] leading-snug text-muted-foreground">
             {sold != null
-              ? (it ? `${signal?.soldUnits ?? 0} vendite osservate` : `${signal?.soldUnits ?? 0} observed sales`)
+              ? (it ? `${signal?.soldUnits ?? 0} ${signal?.soldUnits === 1 ? "vendita osservata" : "vendite osservate"}` : `${signal?.soldUnits ?? 0} observed sales`)
               : (it ? "Storico in aggiornamento" : "Sales history updating")}
           </p>
         </div>
