@@ -6,6 +6,70 @@ export type Guide = { slug: string; published: string; image: string; imageCredi
 // not page views or deployments. No scheduler or database reads are required.
 export const guides: Guide[] = [
 {
+  "slug": "neo-vqs-advanced-pack-18106",
+  "published": "2026-12-27",
+  "image": "/guide/images/neo-vqs-advanced-pack-18106.webp",
+  "imageCredit": "TrackDash",
+  "relatedPath": "/catalog/neo-vqs/releases/18106-neo-vqs-advanced-pack-2026",
+  "relatedLabel": "Neo-VQS Advanced Pack #18106",
+  "sourceLinks": [
+    {
+      "label": "Tamiya · #18106",
+      "url": "https://www.tamiya.com/japan/products/18106/index.html"
+    },
+    {
+      "label": "Tamiya · #95598",
+      "url": "https://www.tamiya.com/japan/products/95598/index.html"
+    }
+  ],
+  "it": {
+    "title": "Tamiya Neo-VQS Advanced Pack #18106: la Neo-VQS torna in pista",
+    "metaTitle": "Tamiya Neo-VQS Advanced Pack #18106: uscita e dettagli",
+    "description": "La Neo-VQS Advanced Pack #18106 è uscita in Giappone a dicembre 2026. Scopri cosa trovi nella scatola e quale codice cercare negli annunci.",
+    "category": "Mini 4WD · Nuove uscite",
+    "imageAlt": "Immagine illustrativa della Neo-VQS Advanced Pack con carrozzeria fumé e dettagli gialli",
+    "cta": "Scopri la Neo-VQS Advanced Pack #18106 su TrackDash",
+    "answer": "Carrozzeria fumé, telaio VZ nero e giallo trasparente e motore Light-Dash già nella scatola. Tamiya ha riportato in catalogo la Neo-VQS Advanced Pack con il codice #18106, uscita in Giappone intorno al 19 dicembre 2026. Se ti piace montare la tua Mini 4WD e poi provare come cambia in pista, è proprio il tipo di kit che viene voglia di aprire appena arriva.",
+    "sections": [
+      {
+        "title": "Cosa trovi nella scatola?",
+        "paragraphs": [
+          "Il Light-Dash è solo l’inizio. Tamiya include anche un supporto anteriore largo in FRP e un supporto per il freno posteriore. Dopo aver montato la Mini, hai già qualcosa con cui sperimentare, dalla disposizione dei rulli davanti alla regolazione del freno dietro."
+        ]
+      },
+      {
+        "title": "La cerchi online? Occhio al codice",
+        "paragraphs": [
+          "Tamiya ha già usato il nome Neo-VQS Advanced Pack per il kit #95598, con una dotazione molto simile. Se vuoi l’uscita di dicembre, cerca Tamiya 18106 e controlla che lo stesso numero compaia sulla scatola. Il prezzo ufficiale giapponese è 3.300 yen. Per valutare un’offerta dall’Italia, controlla il totale con la spedizione."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "Tamiya Neo-VQS Advanced Pack #18106: back on track",
+    "metaTitle": "Tamiya Neo-VQS Advanced Pack #18106: Release and Kit Details",
+    "description": "The Neo-VQS Advanced Pack #18106 arrived in Japan in December 2026. See what comes in the box and which item number to look for.",
+    "category": "Mini 4WD · New releases",
+    "imageAlt": "Illustration of the Neo-VQS Advanced Pack with a smoke-coloured body and yellow accents",
+    "cta": "See the Neo-VQS Advanced Pack #18106 on TrackDash",
+    "answer": "A smoke-coloured body, a black and clear-yellow VZ chassis and a Light-Dash motor in the box. Tamiya brought back the Neo-VQS Advanced Pack as item #18106, which arrived in Japan around 19 December 2026. If you like building a Mini 4WD and seeing what your setup changes on the track, this is a kit you’ll want to open as soon as it arrives.",
+    "sections": [
+      {
+        "title": "What comes in the box?",
+        "paragraphs": [
+          "The Light-Dash is just the start. Tamiya also includes a wide FRP front stay and a rear brake stay. Once the car is built, you can start experimenting with front roller placement and rear brake setup."
+        ]
+      },
+      {
+        "title": "Shopping online? Check the item number",
+        "paragraphs": [
+          "Tamiya previously used the Neo-VQS Advanced Pack name for item #95598, which has very similar contents. For the December release, search for Tamiya 18106 and check that the box carries that number. The official Japanese price is ¥3,300. To assess a local offer, compare the total after shipping."
+        ]
+      }
+    ]
+  }
+},
+{
   "slug": "quanto-vale-mini-4wd-sigillata",
   "published": "2026-12-19",
   "image": "/guide/images/quanto-vale-mini-4wd-sigillata.webp",
