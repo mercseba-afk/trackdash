@@ -8,6 +8,8 @@ import { recomputeReleaseMarketSignal } from "@/lib/market/pipeline/market-r3-se
 import {
   classifyEbayActiveListing,
   canTryMainOriginalEdition,
+  canTryAvanteStandardAlias,
+  refineAvanteStandardAlias,
   refineMainOriginalEdition,
   ebayCandidateIdentityEvidence,
   canTryMini4wdUniqueJanFallback,
@@ -621,6 +623,7 @@ async function scanJob(
   const hasTitleExactOffer = listings.some(listing => classifyEbayActiveListing(listing, input, new Date(observedAt)).decision === "accepted")
   let uniqueJanFallbackUsed = false
   let mainOriginalDetailsUsed = false
+  let avanteAliasDetailsUsed = false
 
   for (const listing of listings) {
     const key = ebaySourceRecordKey(listing.itemId)
@@ -675,6 +678,15 @@ async function scanJob(
       try {
         const details = await fetchEbayActiveItemDetails(listing.itemId, listing.marketplace)
         if (details) classification = refineMainOriginalEdition(classification, listing, input, details, new Date(observedAt), identity)
+      } catch (error) {
+        sourceErrors.push(`ITEM_DETAILS_${listing.itemId}:${shortError(error)}`)
+      }
+    }
+    if (!avanteAliasDetailsUsed && canTryAvanteStandardAlias(classification, listing, input, new Date(observedAt))) {
+      avanteAliasDetailsUsed = true
+      try {
+        const details = await fetchEbayActiveItemDetails(listing.itemId, listing.marketplace)
+        if (details) classification = refineAvanteStandardAlias(classification, listing, input, details, new Date(observedAt))
       } catch (error) {
         sourceErrors.push(`ITEM_DETAILS_${listing.itemId}:${shortError(error)}`)
       }

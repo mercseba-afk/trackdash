@@ -3,6 +3,8 @@ import {
   buildEbayBrowseQuery,
   classifyEbayActiveListing,
   canTryMainOriginalEdition,
+  canTryAvanteStandardAlias,
+  refineAvanteStandardAlias,
   refineMainOriginalEdition,
   ebayCandidateIdentityEvidence,
   canTryMini4wdUniqueJanFallback,
@@ -58,6 +60,24 @@ ok("shared main original requires exact model, numeric code, edition year and st
   assert.equal(refineMainOriginalEdition(initial,yearOnly,input,{...details,title:yearOnly.title,localizedAspects:[{name:"Year Manufactured",value:"1988"}]}).decision,"accepted")
   assert.equal(canTryMainOriginalEdition(initial,{...listing,conditionId:null},input),false)
   assert.equal(canTryMainOriginalEdition(initial,listing,{...input,editionName:"Avante Jr. (2024 Reissue)"}),false)
+})
+
+ok("Avante standard shared code requires an exact verified alias and excludes club editions", () => {
+  const input={itemNumber:"18614",editionName:"Avante Mk.II",releaseYear:2006,itemNumberIsShared:true}
+  const listing={title:"Tamiya 18614 Avante Mk.II MS chassis",condition:"New",conditionId:"1000",itemEndDate:null}
+  const initial=classifyEbayActiveListing(listing,input)
+  const details={itemId:"v1|123|0",legacyItemId:null,title:listing.title,brand:"Tamiya",gtin:"4950344186143",mpn:"18614",localizedAspects:[]}
+  assert.equal(canTryAvanteStandardAlias(initial,listing,input),true)
+  for(const gtin of ["4950344186143","4950344064212"]) assert.equal(refineAvanteStandardAlias(initial,listing,input,{...details,gtin}).decision,"accepted")
+  assert.equal(refineAvanteStandardAlias(initial,listing,input,{...details,gtin:null}).decision,"needs_review")
+  for(const d of [{...details,gtin:"4950344180745"},{...details,brand:"Other"},{...details,mpn:"18615"},{...details,title:listing.title+" Gamba Osaka"},{...details,localizedAspects:[{name:"Team",value:"Cerezo Osaka"}]}]) assert.notEqual(refineAvanteStandardAlias(initial,listing,input,d).decision,"accepted")
+  for(const suffix of [" Gamba Osaka"," Cerezo Osaka"," special edition"," 2023"," box only"," lot of 2"," body only"]) {
+    const row={...listing,title:listing.title+suffix}
+    assert.equal(canTryAvanteStandardAlias(classifyEbayActiveListing(row,input),row,input),false)
+  }
+  assert.equal(canTryAvanteStandardAlias(initial,{...listing,conditionId:null},input),false)
+  assert.equal(canTryAvanteStandardAlias(initial,listing,{...input,releaseYear:2023,editionName:"Gamba Osaka"}),false)
+  assert.deepEqual(ebayCandidateIdentityEvidence(listing.title,"18614",["AVANTE_STANDARD_ALIAS_EXACT"]),["item_number_exact","edition_name_exact","verified_endpoint_match"])
 })
 
 ok("query leads with Tamiya and exact item number", () => {

@@ -119,6 +119,7 @@ export function ebayCandidateIdentityEvidence(title: string, itemNumber: string,
     evidence.push("verified_endpoint_match")
     if (reasonCodes.includes("TITLE_CODE_ABSENT_VERIFIED_JAN")) evidence.push("edition_name_exact")
   }
+  if (reasonCodes.includes("AVANTE_STANDARD_ALIAS_EXACT")) evidence.push("edition_name_exact","verified_endpoint_match")
   if (reasonCodes.includes("MAIN_ORIGINAL_EDITION_EXACT")) evidence.push("edition_name_exact","release_year_stated","verified_endpoint_match")
   return evidence
 }
@@ -187,6 +188,54 @@ export function refineMainOriginalEdition(
   const generationMarker = /\b(?:original|vintage|oshika|ondawara)\b/
   if (!manufacturingYears.length && !(generationMarker.test(normalizeText(listing.title)) && generationMarker.test(normalizeText(details.title)))) return initial
   return {decision:"accepted",reasonCodes:["MAIN_ORIGINAL_EDITION_EXACT"]}
+}
+
+// Canonical standard 18614 includes ordinary production waves; these are
+// verified non-primary JAN aliases, not evidence of manufacture in 2006.
+// The 2023 football-club editions share the ITEM but are distinct Releases.
+const avanteStandardJans = ["4950344064212", "4950344186143"] as const
+
+function avanteStandardTitle(title: string, input: EbayReleaseSearchInput): boolean {
+  const name = normalizeText(title)
+  return input.itemNumberIsShared && input.itemNumber === "18614"
+    && input.releaseYear === 2006 && input.editionName === "Avante Mk.II"
+    && /\bavante\s+mk\s*(?:ii|2)\b/.test(name)
+    && !/\b(?:gamba|cerezo|osaka|j league|soccer|football|anniversary|special|limited|black|white|clear|pink|body|parts|spare|lot|bundle|used|built|assembled|custom|modified|empty|box only|reissue|replica)\b/.test(name)
+    && !(title.match(/\b\d{5}\b/g) ?? []).some(code => code !== "18614")
+    && !/\b2023\b/.test(name)
+}
+
+export function canTryAvanteStandardAlias(
+  initial: EbayListingDecision,
+  listing: Pick<EbayBrowseListing,"title"|"condition"|"conditionId"|"itemEndDate">,
+  input: EbayReleaseSearchInput,
+  now = new Date(),
+): boolean {
+  return initial.decision === "needs_review"
+    && initial.reasonCodes.includes("SHARED_ITEM_NUMBER_REQUIRES_RELEASE_REVIEW")
+    && listing.conditionId === "1000" && avanteStandardTitle(listing.title,input)
+    && classifyEbayActiveListing(listing,input,now).reasonCodes.includes("SHARED_ITEM_NUMBER_REQUIRES_RELEASE_REVIEW")
+}
+
+export function refineAvanteStandardAlias(
+  initial: EbayListingDecision,
+  listing: Pick<EbayBrowseListing,"title"|"condition"|"conditionId"|"itemEndDate">,
+  input: EbayReleaseSearchInput,
+  details: EbayBrowseItemDetails,
+  now = new Date(),
+): EbayListingDecision {
+  if (!canTryAvanteStandardAlias(initial,listing,input,now)
+    || normalizeText(details.brand ?? "") !== "tamiya"
+    || !avanteStandardJans.some(jan => details.gtin?.trim() === jan)
+    || !canTryAvanteStandardAlias(classifyEbayActiveListing({...listing,title:details.title},input,now),{...listing,title:details.title},input,now)) return initial
+  const mpn = normalizeIdentifier(details.mpn ?? "")
+  if (mpn && mpn !== "18614" && mpn !== "18614000") return initial
+  if (details.localizedAspects.some(aspect =>
+    /\b(?:gamba|cerezo|osaka|j league|soccer|football|anniversary|special edition)\b/.test(normalizeText(aspect.value))
+    || (/^(ean|jan|gtin|upc|barcode)$/.test(normalizeText(aspect.name))
+      && /^\d{12,14}$/.test(aspect.value.trim()) && !avanteStandardJans.some(jan => jan === aspect.value.trim()))
+  )) return initial
+  return {decision:"accepted",reasonCodes:["AVANTE_STANDARD_ALIAS_EXACT"]}
 }
 
 export function buildEbayBrowseQuery(input: EbayReleaseSearchInput): string {
