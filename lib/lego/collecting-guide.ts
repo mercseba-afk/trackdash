@@ -250,4 +250,83 @@ export const speedChampionsSauberGuide: Guide = {
   }
 }
 
-export const speedChampionsGuides = [speedChampionsSauberGuide, speedChampionsFenomenoGuide, speedChampionsF40Guide, speedChampionsCollectingGuide]
+export const speedChampionsF12027Guide: Guide = {
+  "slug": "lego-speed-champions-f1-2027-uscita-set",
+  "published": "2027-01-01",
+  "image": "/guide/images/lego-speed-champions-f1-2027-uscita-set.webp",
+  "imageCredit": "TrackDash",
+  "relatedPath": "/speed-champions/catalog",
+  "relatedLabel": "LEGO Speed Champions",
+  "sourceLinks": [
+    {
+      "label": "LEGO · Annuncio ufficiale",
+      "url": "https://www.lego.com/en-it/aboutus/news/2026/november/lego-f1-las-vegas-grand-prix-2027-portfolio-reveal"
+    },
+    {
+      "label": "LEGO · Gamma Formula 1",
+      "url": "https://www.lego.com/it-it/families/formula1"
+    }
+  ],
+  "it": {
+    "title": "LEGO Speed Champions F1 2027: quali monoposto arrivano e quando?",
+    "metaTitle": "LEGO Speed Champions F1 2027: uscita, set e prezzi",
+    "description": "Gli 11 set LEGO Speed Champions F1 arrivano il 1° marzo 2027. Scopri i codici di Ferrari, McLaren, Cadillac e delle altre monoposto.",
+    "category": "LEGO Speed Champions · Nuove uscite",
+    "imageAlt": "Illustrazione TrackDash di tre monoposto in mattoncini sulla griglia",
+    "cta": "Esplora il catalogo LEGO Speed Champions",
+    "answer": "Gli 11 set LEGO Speed Champions F1 sono annunciati per il 1° marzo 2027, a 29,99 € ciascuno in Italia. Ferrari SF-26, McLaren MCL40 e Cadillac MAC-26 sono già prenotabili sullo shop LEGO italiano, con spedizioni previste a partire da quella data.",
+    "sections": [
+      {
+        "title": "Gli 11 set e i loro codici",
+        "paragraphs": [
+          "77267 · Ferrari SF-26  •  77268 · Oracle Red Bull Racing RB22",
+          "77269 · McLaren Mastercard MCL40  •  77270 · Mercedes-AMG PETRONAS W17",
+          "77271 · Aston Martin Aramco AMR26  •  77272 · Atlassian Williams FW48",
+          "77273 · Visa Cash App RB VCARB 03  •  77274 · BWT Alpine A526",
+          "77275 · TGR Haas VF-26  •  77276 · Audi Revolut R26",
+          "77277 · Cadillac MAC-26"
+        ]
+      },
+      {
+        "title": "Cosa cambia per chi colleziona le F1 LEGO",
+        "paragraphs": [
+          "Le monoposto riproducono la griglia della stagione F1 2026. Ogni set include le due minifigure dei piloti della scuderia e adesivi con i numeri di gara. Puoi scegliere quale pilota mettere al volante e abbinare il suo numero alla monoposto.",
+          "Se vuoi iniziare da una sola monoposto, scegli in base a cosa vuoi esporre. La Ferrari #77267 è la scelta più immediata per un tifoso del Cavallino. La Cadillac #77277 aggiunge alla vetrina una scuderia al debutto sulla griglia 2026. Se vuoi tutte e 11, ai prezzi di listino il totale è 329,89 €.",
+          "Per l’Audi vale la pena controllare il numero sulla confezione. La R26 #77276 fa parte dell’ondata di marzo. LEGO ha proposto anche una Team R26 #77259, presentata in precedenza. Per evitare un acquisto doppio o una variante diversa da quella che cerchi, confronta il codice sulla scatola."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "LEGO Speed Champions F1 2027: which cars are coming and when?",
+    "metaTitle": "LEGO Speed Champions F1 2027: Sets, Prices and Release Date",
+    "description": "All 11 LEGO Speed Champions F1 sets launch on 1 March 2027. Find the set numbers for Ferrari, McLaren, Cadillac and the rest of the grid.",
+    "category": "LEGO Speed Champions · New releases",
+    "imageAlt": "TrackDash illustration of three brick-built Formula 1 cars on the starting grid",
+    "cta": "Explore the LEGO Speed Champions catalogue",
+    "answer": "All 11 LEGO Speed Champions F1 sets are scheduled for 1 March 2027 at €29.99 each in Italy. Ferrari SF-26, McLaren MCL40 and Cadillac MAC-26 are already listed for preorder on the Italian LEGO shop, with dispatch scheduled from that date.",
+    "sections": [
+      {
+        "title": "All 11 sets and their numbers",
+        "paragraphs": [
+          "77267 · Ferrari SF-26  •  77268 · Oracle Red Bull Racing RB22",
+          "77269 · McLaren Mastercard MCL40  •  77270 · Mercedes-AMG PETRONAS W17",
+          "77271 · Aston Martin Aramco AMR26  •  77272 · Atlassian Williams FW48",
+          "77273 · Visa Cash App RB VCARB 03  •  77274 · BWT Alpine A526",
+          "77275 · TGR Haas VF-26  •  77276 · Audi Revolut R26",
+          "77277 · Cadillac MAC-26"
+        ]
+      },
+      {
+        "title": "What’s new for LEGO F1 collectors?",
+        "paragraphs": [
+          "The cars depict the 2026 F1 grid. Each set includes two minifigures representing the team’s drivers and stickers with their race numbers. You can pick which driver to put in the cockpit and match the number on the car.",
+          "If you’re buying one car, choose what you’d like to display. Ferrari #77267 is an obvious starting point for a Ferrari fan. Cadillac #77277 adds a team making its grid debut in 2026. At Italian list prices, all 11 cost €329.89.",
+          "For Audi, check the set number on the box. R26 #77276 is in the March wave, and LEGO already offered an earlier Team R26 #77259. Check the box number to make sure you’re buying the version you want."
+        ]
+      }
+    ]
+  }
+}
+
+export const speedChampionsGuides = [speedChampionsF12027Guide, speedChampionsSauberGuide, speedChampionsFenomenoGuide, speedChampionsF40Guide, speedChampionsCollectingGuide]

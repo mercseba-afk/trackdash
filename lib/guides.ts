@@ -6,6 +6,78 @@ export type Guide = { slug: string; published: string; image: string; imageCredi
 // not page views or deployments. No scheduler or database reads are required.
 export const guides: Guide[] = [
 {
+  "slug": "magnum-saber-sonic-saber-ritorno-2027",
+  "published": "2027-01-01",
+  "image": "/guide/images/magnum-saber-sonic-saber-ritorno-2027.webp",
+  "imageCredit": "TrackDash",
+  "relatedPath": "/catalog/magnum-saber",
+  "relatedLabel": "Magnum Saber",
+  "sourceLinks": [
+    {
+      "label": "Tamiya · Magnum Saber #19401",
+      "url": "https://www.tamiya.com/japan/products/19401/index.html"
+    },
+    {
+      "label": "Tamiya · Sonic Saber #19402",
+      "url": "https://www.tamiya.com/japan/products/19402/index.html"
+    }
+  ],
+  "it": {
+    "title": "Magnum Saber e Sonic Saber tornano nel 2027",
+    "metaTitle": "Magnum Saber e Sonic Saber tornano ad aprile 2027 | TrackDash",
+    "description": "Tamiya annuncia il ritorno di Magnum Saber #19401 e Sonic Saber #19402. Scopri data, prezzo giapponese e cosa controllare sulle scatole.",
+    "category": "Mini 4WD · Nuove uscite",
+    "imageAlt": "Illustrazione TrackDash di Magnum Saber e Sonic Saber affiancate in pista",
+    "cta": "Confronta le edizioni Magnum Saber",
+    "answer": "Se hai sempre voluto rimontare una delle Saber, tieni d’occhio aprile. Tamiya ha annunciato per aprile 2027 in Giappone il ritorno della Magnum Saber #19401 e della Sonic Saber #19402, due Fully Cowled Mini 4WD uscite per la prima volta nel settembre 1994. Il prezzo ufficiale giapponese è 1.320 yen a kit. Le schede Tamiya riportano il mese di lancio in Giappone. La data italiana è da confermare.",
+    "sections": [
+      {
+        "title": "Cosa trovi nei due kit",
+        "paragraphs": [
+          "Entrambe sono in scala 1:32, usano il telaio Super 1 e permettono di scegliere tra due rapporti di trasmissione durante il montaggio. Sulla Magnum spiccano i cerchi verde fluorescente e le gomme slick strette. La Sonic si riconosce dai cerchi gialli e dall’ala posteriore più verticale. Se vuoi farle girare, tieni pronto un motore e due pile AA per ciascun kit. Tamiya li indica come acquisti separati."
+        ]
+      },
+      {
+        "title": "Come distinguere gli esemplari negli annunci",
+        "paragraphs": [
+          "I codici 19401 e 19402 identificano anche edizioni precedenti. TrackDash, per esempio, distingue la Magnum originale del 1994 dalla ristampa del 2015, entrambe con codice 19401. Se cerchi un’edizione precisa, chiedi una foto nitida della confezione e confrontala con la scheda della release su TrackDash. Se la tiratura resta incerta, chiedi al venditore quando l’ha acquistata e usa prezzi di esemplari verificati della stessa edizione per il confronto."
+        ],
+        "link": {
+          "path": "/catalog/sonic-saber",
+          "label": "Esplora la famiglia Sonic Saber"
+        }
+      }
+    ]
+  },
+  "en": {
+    "title": "Magnum Saber and Sonic Saber return in 2027",
+    "metaTitle": "Magnum Saber and Sonic Saber Return in April 2027 | TrackDash",
+    "description": "Tamiya is bringing back Magnum Saber #19401 and Sonic Saber #19402. Check the date, Japanese price and how to identify earlier editions.",
+    "category": "Mini 4WD · New releases",
+    "imageAlt": "TrackDash illustration of Magnum Saber and Sonic Saber side by side on a Mini 4WD track",
+    "cta": "Compare Magnum Saber editions",
+    "answer": "If you’ve ever wanted to build a Saber again, keep an eye on April. Tamiya has announced an April 2027 Japanese release for Magnum Saber #19401 and Sonic Saber #19402, two Fully Cowled Mini 4WD kits first released in September 1994. The official Japanese price is ¥1,320 per kit. Tamiya’s pages list the Japanese release month. An Italian date is still to be confirmed.",
+    "sections": [
+      {
+        "title": "What comes in the kits?",
+        "paragraphs": [
+          "Both are 1:32 scale, use the Super 1 chassis and offer a choice of two gear ratios during assembly. Magnum has fluorescent green wheels and narrow slick tyres. Sonic has yellow wheels and a more upright rear wing. If you plan to run them, set aside a motor and two AA batteries for each kit. Tamiya lists these as separate purchases."
+        ]
+      },
+      {
+        "title": "How to identify an edition in a listing",
+        "paragraphs": [
+          "Earlier editions also carry item numbers 19401 and 19402. TrackDash, for instance, separates the original 1994 Magnum and its 2015 reissue, both numbered 19401. If you’re after a particular edition, ask for a clear box photo and compare it with the release page on TrackDash. If the production run is unclear, ask when the seller bought it and compare prices for verified examples of the same edition."
+        ],
+        "link": {
+          "path": "/catalog/sonic-saber",
+          "label": "Explore the Sonic Saber family"
+        }
+      }
+    ]
+  }
+},
+{
   "slug": "neo-vqs-advanced-pack-18106",
   "published": "2026-12-27",
   "image": "/guide/images/neo-vqs-advanced-pack-18106.webp",
